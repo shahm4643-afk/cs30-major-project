@@ -1,3 +1,12 @@
+// Major Project
+// Muhammad Abidi
+// January 19, 2027
+
+// References:
+
+// Extra for Experts:
+
+
 // CONSTANTS
 const OPEN_TILE = 0;
 const IMPASSABLE = 1;
@@ -20,17 +29,30 @@ const CIRCUIT_COLORS = {
   },
 
   monaco: {
-    track: "#1a232d",
-    grass: "#477A45",
+    track: "#585757",
+    grass: "#011401",
     white: "#ffffffe3",
     water: "#25BFE0",
-    buildings: "#808080",
+    runoff: "#C8B58D",
   },
+};
+
+// CIRCUIT SETTINGS
+const CIRCUIT_SETTINGS = {
+  yasMarina: {
+    carSize: 1,
+    startingAngle: 0,
+  },
+
+  monaco: {
+    carSize: 1.3,
+    startingAngle: 180,
+  },
+
 };
 
 // GLOBAL VARIABLES
 let gridRows, gridColumns, grid, yasMarina, deMonaco;
-
 let gameState = "home";
 let finishPaintMode = false;
 let currentCircuit;
@@ -53,9 +75,8 @@ let restartButtonX, restartButtonY;
 // STARTING POSITIONS
 let redBullStartingPosition = { x: 124, y: 48 };
 let ferrariStartingPosition = { x: 124, y: 53 };
-
-let monacoRedBullStart = { x: 132, y: 375 };
-let monacoFerrariStart = { x: 132, y: 377 };
+let monacoRedBullStart = { x: 134, y: 512 };
+let monacoFerrariStart = { x: 134, y: 517 };
 
 // CAR IMAGES AND PHYSICS
 let redBullImage;
@@ -87,17 +108,14 @@ let circuitPositionX = 0;
 let circuitPositionY = 0;
 let circuitShiftX = 0;
 let circuitShiftY = 0;
-
 let yasScale = 1.0;
 let monacoScale = 1.0;
 
 // LAP TIMES
 let redBullStartTime = 0;
 let ferrariStartTime = 0;
-
 let redBullStarted = false;
 let ferrariStarted = false;
-
 let redBullTime = 0;
 let ferrariTime = 0;
 
@@ -106,20 +124,20 @@ let kerbPaintMode = false;
 let previousKerbX = -1;
 let previousKerbY = -1;
 let kerbStripe = 0;
-
 let gridBeforePainting = null;
 let savedEditedGrid = null;
-
 let currentPalette;
 let selectedColor;
+let currentCircuitSettings;
+
 
 // SETUP
 async function setup() {
   createCanvas(windowWidth, windowHeight);
+  textAlign(CENTER, CENTER);
 
   gridRows = Math.floor(height / CELL_SIZE);
   gridColumns = Math.floor(width / CELL_SIZE);
-
   grid = generateEmptyGrid(gridColumns, gridRows);
 
   yasMarina = await loadJSON("yas_marina.json");
@@ -127,8 +145,6 @@ async function setup() {
 
   redBullImage = await loadImage("redbull.png");
   ferrariImage = await loadImage("ferrari.png");
-
-  textAlign(CENTER, CENTER);
 
   updateButtonPositions();
 }
@@ -139,12 +155,11 @@ function draw() {
   if (gameState === "editing") {
     displayGrid();
     drawHomeButton();
+    showCoordinates();
   }
-
   else if (gameState === "home") {
     menuScreen();
   }
-
   else if (gameState === "playing") {
     handleMovement();
     displayGrid();
@@ -153,17 +168,14 @@ function draw() {
     drawHomeButton();
     drawRestartButton();
   }
-
   else if (gameState === "finished" || gameState === "won") {
     displayGrid();
-
     textSize(50);
 
     if (gameState === "won") {
       fill("green");
       text(winner + " wins!", width / 2, 100);
     }
-
     else {
       fill("red");
       text("BOTH CRASHED", width / 2, 100);
@@ -176,21 +188,18 @@ function draw() {
 }
 
 
-
-
 // CIRCUIT SETUP
-function startCircuit(circuit, redBullStart, ferrariStart, startingScale, startInEditor = false) {
-
+function startCircuit(circuit, redBullStart, ferrariStart, startingScale, settings, startInEditor = false) {
   if (startInEditor) {
     savedEditedGrid = null;
   }
 
   currentCircuit = circuit;
+  currentCircuitSettings = settings;
 
   if (circuit === yasMarina) {
     selectPalette("yasMarina");
   }
-
   else if (circuit === deMonaco) {
     selectPalette("monaco");
   }
@@ -202,11 +211,8 @@ function startCircuit(circuit, redBullStart, ferrariStart, startingScale, startI
   grid = structuredClone(circuit);
 
   // Add extra space to Monaco only
-
   if (circuit === deMonaco) {
-
     // Add 60 empty columns to the right
-
     for (let y = 0; y < grid.length; y++) {
       for (let x = 0; x < 60; x++) {
         grid[y].push(OPEN_TILE);
@@ -214,166 +220,207 @@ function startCircuit(circuit, redBullStart, ferrariStart, startingScale, startI
     }
 
     // Add 70 empty rows to the top
-
     for (let y = 0; y < 70; y++) {
       grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
     }
 
     // Add 30 empty rows to the bottom
-
     for (let y = 0; y < 30; y++) {
       grid.push(Array(grid[0].length).fill(OPEN_TILE));
     }
   }
 
   // Update grid dimensions
-
   gridRows = grid.length;
   gridColumns = grid[0].length;
 
   // Red Bull starting position
-
   redBullX = redBullStart.x * CELL_SIZE;
   redBullY = redBullStart.y * CELL_SIZE;
-
-  redBullAngle = 0;
+  redBullAngle = radians(settings.startingAngle);
   redBullSpeed = 0;
 
   // Ferrari starting position
-
   ferrariX = ferrariStart.x * CELL_SIZE;
   ferrariY = ferrariStart.y * CELL_SIZE;
-
-  ferrariAngle = 0;
+  ferrariAngle = radians(settings.startingAngle);
   ferrariSpeed = 0;
 
   winner = "";
-
   redBullState = "racing";
   ferrariState = "racing";
-
   redBullStarted = false;
   ferrariStarted = false;
-
   redBullTime = 0;
   ferrariTime = 0;
 
   circuitScale = startingScale;
 
   // Centre the circuit after expanding the grid
-
   centerCircuit();
 
   gameState = startInEditor ? "editing" : "playing";
 }
 
+function restartCircuit() {
+  if (currentCircuit) {
+    startCircuit(
+      currentCircuit,
+      redBullStartPosition,
+      ferrariStartPosition,
+      currentCircuitScale,
+      currentCircuitSettings
+    );
+
+    if (savedEditedGrid) {
+      grid = savedEditedGrid.map(row => [...row]);
+      gridRows = grid.length;
+      gridColumns = grid[0].length;
+      centerCircuit();
+    }
+  }
+}
+
+function startTemplate() {
+  currentCircuit = null;
+  selectPalette("yasMarina");
+
+  gridRows = Math.floor(height / CELL_SIZE);
+  gridColumns = Math.floor(width / CELL_SIZE);
+  grid = generateEmptyGrid(gridColumns, gridRows);
+
+  circuitScale = 1;
+  centerCircuit();
+
+  gameState = "editing";
+}
+
+function generateEmptyGrid(gridCols, gridRows) {
+  let newGrid = [];
+
+  for (let y = 0; y < gridRows; y++) {
+    newGrid.push([]);
+
+    for (let x = 0; x < gridCols; x++) {
+      newGrid[y].push(OPEN_TILE);
+    }
+  }
+
+  return newGrid;
+}
+
+function selectPalette(circuitName) {
+  currentPalette = CIRCUIT_COLORS[circuitName];
+  selectedColor = null;
+}
+
 function displayGrid() {
+  // Only draw the cells that are on screen, so the game doesn't lag
+  let firstColumn = max(0, screenToColumn(0));
+  let lastColumn = min(gridColumns - 1, screenToColumn(width));
+  let firstRow = max(0, screenToRow(0));
+  let lastRow = min(gridRows - 1, screenToRow(height));
 
   // Draw circuit
-
   push();
-
   translate(circuitPositionX, circuitPositionY);
   scale(circuitScale);
 
-  for (let y = 0; y < gridRows; y++) {
-    for (let x = 0; x < gridColumns; x++) {
+  if (gameState === "editing") {
+    stroke(160);
+    strokeWeight(0.5);
+  }
+  else {
+    noStroke();
+  }
+
+  for (let y = firstRow; y <= lastRow; y++) {
+    for (let x = firstColumn; x <= lastColumn; x++) {
 
       if (typeof grid[y][x] === "string") {
         fill(grid[y][x]);
       }
-
       else if (grid[y][x] === KERB_RED) {
         fill("#d62938");
       }
-
       else if (grid[y][x] === KERB_WHITE) {
         fill("#e4dede");
       }
-
       else if (grid[y][x] === IMPASSABLE) {
         fill("black");
       }
-
       else if (grid[y][x] === FINISH_LINE) {
         fill("white");
       }
-
       else if (grid[y][x] === DARK_FINISH) {
         fill(51, 51, 51);
       }
-
-      else {
-        if (currentCircuit === yasMarina && gameState === "editing") {
-          fill("#a1aea1");
-        }
-
-        else {
-          fill(220);
-        }
+      else if (currentCircuit === yasMarina && gameState === "editing") {
+        fill("#a1aea1");
       }
-
-      if (gameState === "editing") {
-        stroke(160);
-        strokeWeight(0.5);
+      else if (currentCircuit === deMonaco && gameState === "editing") {
+        fill("#7caba9");
       }
-
       else {
-        noStroke();
+        fill(220);
       }
 
       square(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE);
     }
   }
-
   pop();
 
   // Draw both cars separately
+if (gameState === "playing" || gameState === "finished" || gameState === "won") {
+  push();
+  translate(circuitPositionX, circuitPositionY);
+  scale(circuitScale);
 
-  if (gameState === "playing" || gameState === "finished" || gameState === "won") {
+  // Get the car size for the selected circuit
+  let carSize = currentCircuitSettings.carSize;
 
-    push();
+  // Red Bull
+  push();
+  translate(redBullX + CELL_SIZE / 2, redBullY + CELL_SIZE / 2);
+  rotate(redBullAngle);
 
-    translate(circuitPositionX, circuitPositionY);
-    scale(circuitScale);
-
-    // Red Bull
-
-    push();
-
-    translate(redBullX + CELL_SIZE / 2, redBullY + CELL_SIZE / 2);
-    rotate(redBullAngle);
-
-    if (redBullImage) {
-      imageMode(CENTER);
-      image(redBullImage, 0, 0, CELL_SIZE * 4, CELL_SIZE * 4);
-    }
-
-    pop();
-
-    // Ferrari
-
-    push();
-
-    translate(ferrariX + CELL_SIZE / 2, ferrariY + CELL_SIZE / 2);
-    rotate(ferrariAngle);
-
-    if (ferrariImage) {
-      imageMode(CENTER);
-      image(ferrariImage, 0, 0, CELL_SIZE * 4.3, CELL_SIZE * 2.3);
-    }
-
-    pop();
-
-    pop();
-
-    imageMode(CORNER);
-    rectMode(CORNER);
+  if (redBullImage) {
+    imageMode(CENTER);
+    image(
+      redBullImage,
+      0,
+      0,
+      CELL_SIZE * 4 * carSize,
+      CELL_SIZE * 4 * carSize
+    );
   }
+  pop();
+
+  // Ferrari
+  push();
+  translate(ferrariX + CELL_SIZE / 2, ferrariY + CELL_SIZE / 2);
+  rotate(ferrariAngle);
+
+  if (ferrariImage) {
+    imageMode(CENTER);
+    image(
+      ferrariImage,
+      0,
+      0,
+      CELL_SIZE * 4.3 * carSize,
+      CELL_SIZE * 2.3 * carSize
+    );
+  }
+  pop();
+
+  pop();
+
+  imageMode(CORNER);
+  rectMode(CORNER);
+}
 }
 
 function checkCrash() {
-
   fill("red");
   textSize(30);
 
@@ -390,7 +437,6 @@ function handleMovement() {
 
   // RED BULL
   if (redBullState === "racing") {
-
     if (!redBullStarted && (keyIsDown(UP_ARROW) || keyIsDown(DOWN_ARROW))) {
       redBullStarted = true;
       redBullStartTime = millis();
@@ -399,15 +445,12 @@ function handleMovement() {
     if (keyIsDown(UP_ARROW)) {
       redBullSpeed += redBullAcceleration;
     }
-
     if (keyIsDown(DOWN_ARROW)) {
       redBullSpeed -= redBullAcceleration;
     }
-
     if (keyIsDown(LEFT_ARROW)) {
       redBullAngle -= redBullTurnSpeed;
     }
-
     if (keyIsDown(RIGHT_ARROW)) {
       redBullAngle += redBullTurnSpeed;
     }
@@ -427,7 +470,6 @@ function handleMovement() {
 
   // FERRARI
   if (ferrariState === "racing") {
-
     if (!ferrariStarted && (keyIsDown("KeyW") || keyIsDown("KeyS"))) {
       ferrariStarted = true;
       ferrariStartTime = millis();
@@ -436,15 +478,12 @@ function handleMovement() {
     if (keyIsDown("KeyW")) {
       ferrariSpeed += ferrariAcceleration;
     }
-
     if (keyIsDown("KeyS")) {
       ferrariSpeed -= ferrariAcceleration;
     }
-
     if (keyIsDown("KeyA")) {
       ferrariAngle -= ferrariTurnSpeed;
     }
-
     if (keyIsDown("KeyD")) {
       ferrariAngle += ferrariTurnSpeed;
     }
@@ -464,32 +503,25 @@ function handleMovement() {
 
   // Check if the game is over
   if (redBullState !== "racing" && ferrariState !== "racing") {
-
     if (redBullState === "won" && ferrariState === "won") {
       winner = redBullTime < ferrariTime ? "Red Bull" : "Ferrari";
-        gameState = "won";
+      gameState = "won";
     }
-
     else if (redBullState === "won") {
       winner = "Red Bull";
       gameState = "won";
     }
-
     else if (ferrariState === "won") {
       winner = "Ferrari";
       gameState = "won";
     }
-
     else {
       gameState = "finished";
     }
   }
 }
 
-
-// CHECK CAR COLLISIONS
 function checkCollision(carX, carY) {
-
   let gridX = Math.floor((carX + CELL_SIZE / 2) / CELL_SIZE);
   let gridY = Math.floor((carY + CELL_SIZE / 2) / CELL_SIZE);
 
@@ -508,38 +540,27 @@ function checkCollision(carX, carY) {
   return "racing";
 }
 
-function selectPalette(circuitName) {
-  currentPalette = CIRCUIT_COLORS[circuitName];
-  selectedColor = null;
-}
 
-
-// PAINT KERBS
+// PAINT 
 function paintKerbCell() {
-
-  let x = Math.floor((mouseX - circuitPositionX) / circuitScale / CELL_SIZE);
-  let y = Math.floor((mouseY - circuitPositionY) / circuitScale / CELL_SIZE);
+  let x = screenToColumn(mouseX);
+  let y = screenToRow(mouseY);
 
   if (x < 0 || x >= gridColumns || y < 0 || y >= gridRows) {
     return;
   }
 
-  // Don't repaint the same cell
-
   if (x === previousKerbX && y === previousKerbY) {
     return;
   }
 
-  // First cell of the stroke
-
+  // Paint the first cell
   if (previousKerbX === -1) {
     paintAlternatingKerb(x, y);
   }
 
   // Connect the previous cell to the new cell
-
   else {
-
     let currentX = previousKerbX;
     let currentY = previousKerbY;
 
@@ -552,12 +573,8 @@ function paintKerbCell() {
     let error = dx + dy;
 
     while (currentX !== x || currentY !== y) {
-
       let doubleError = 2 * error;
-
-      let previousX = currentX;
       let previousY = currentY;
-
       let movedHorizontally = false;
       let movedVertically = false;
 
@@ -573,8 +590,6 @@ function paintKerbCell() {
         movedVertically = true;
       }
 
-      // Fill the extra cell on diagonal movements
-
       if (movedHorizontally && movedVertically) {
         paintAlternatingKerb(currentX, previousY);
       }
@@ -588,7 +603,6 @@ function paintKerbCell() {
 }
 
 function paintAlternatingKerb(x, y) {
-
   if (x < 0 || x >= gridColumns || y < 0 || y >= gridRows) {
     return;
   }
@@ -597,68 +611,42 @@ function paintAlternatingKerb(x, y) {
     grid[y][x] = KERB_RED;
     kerbStripe = 1;
   }
-
   else {
     grid[y][x] = KERB_WHITE;
     kerbStripe = 0;
   }
 }
 
+function paintCell() {
+  let x = screenToColumn(mouseX);
+  let y = screenToRow(mouseY);
 
-// GRID AND TEMPLATE SETUP
-function generateEmptyGrid(gridCols, gridRows) {
-
-  let newGrid = [];
-
-  for (let y = 0; y < gridRows; y++) {
-
-    newGrid.push([]);
-
-    for (let x = 0; x < gridCols; x++) {
-      newGrid[y].push(OPEN_TILE);
-    }
+  // Check if the mouse is inside the grid
+  if (x < 0 || x >= gridColumns || y < 0 || y >= gridRows) {
+    return;
   }
 
-  return newGrid;
-}
-
-function restartCircuit() {
-
-  if (currentCircuit) {
-
-    startCircuit(currentCircuit, redBullStartPosition, ferrariStartPosition, currentCircuitScale);
-
-    if (savedEditedGrid) {
-      grid = savedEditedGrid.map(row => [...row]);
-    }
+  // Erase a cell
+  if (keyIsDown(SHIFT)) {
+    grid[y][x] = OPEN_TILE;
+  }
+  // Paint the finish line
+  else if (finishPaintMode) {
+    grid[y][x] = FINISH_LINE;
+  }
+  // Paint the selected colour
+  else if (selectedColor) {
+    grid[y][x] = selectedColor;
+  }
+  // Paint a black wall
+  else {
+    grid[y][x] = IMPASSABLE;
   }
 }
 
-function startTemplate() {
-
-  currentCircuit = null;
-
-  selectPalette("yasMarina");
-
-  gridRows = Math.floor(height / CELL_SIZE);
-  gridColumns = Math.floor(width / CELL_SIZE);
-
-  grid = generateEmptyGrid(gridColumns, gridRows);
-
-  circuitScale = 1;
-
-  centerCircuit();
-
-  gameState = "editing";
-}
-
-
-// MENU SCREEN
 function menuScreen() {
-
   fill("black");
   textSize(48);
-
   text("Select Your Circuit", width / 2, height / 2 - 100);
 
   drawButton("Yas Marina", menuButtonX, menuButtonY);
@@ -674,7 +662,6 @@ function drawButton(label, buttonX, buttonY) {
 
   fill("white");
   textSize(24);
-
   text(label, buttonX + menuButtonWidth / 2, buttonY + menuButtonHeight / 2);
 }
 
@@ -684,7 +671,6 @@ function drawHomeButton() {
 
   fill("white");
   textSize(20);
-
   text("Home", homeButtonX + homeButtonWidth / 2, homeButtonY + homeButtonHeight / 2);
 }
 
@@ -694,7 +680,6 @@ function drawRestartButton() {
 
   fill("white");
   textSize(20);
-
   text("Restart", restartButtonX + restartButtonWidth / 2, restartButtonY + restartButtonHeight / 2);
 }
 
@@ -710,45 +695,15 @@ function updateButtonPositions() {
 }
 
 
-// PAINT NORMAL GRID CELLS
-function paintCell() {
-
-  let x = Math.floor((mouseX - circuitPositionX) / circuitScale / CELL_SIZE);
-  let y = Math.floor((mouseY - circuitPositionY) / circuitScale / CELL_SIZE);
-
-  if (x >= 0 && x < gridColumns && y >= 0 && y < gridRows) {
-
-    if (keyIsDown(SHIFT)) {
-      grid[y][x] = OPEN_TILE;
-    }
-
-    else if (finishPaintMode) {
-      grid[y][x] = FINISH_LINE;
-    }
-
-    else if (selectedColor) {
-      grid[y][x] = selectedColor;
-    }
-
-    else {
-      grid[y][x] = IMPASSABLE;
-    }
-  }
-}
-
-
 // LAP TIMES
 function drawTimes() {
-
   fill("black");
   textSize(30);
-
   text(timeText("Red Bull", redBullState, redBullStarted, redBullStartTime, redBullTime), width / 2, height - 70);
   text(timeText("Ferrari", ferrariState, ferrariStarted, ferrariStartTime, ferrariTime), width / 2, height - 35);
 }
 
 function timeText(name, state, started, startTime, finalTime) {
-
   if (state === "crashed") {
     return name + ": crashed";
   }
@@ -765,74 +720,112 @@ function timeText(name, state, started, startTime, finalTime) {
 }
 
 
+function enlargeCircuit(amount) {
+  circuitScale = constrain(circuitScale + amount, 0.5, 3);
+  centerCircuit();
+}
+
+function centerCircuit() {
+  let minX = gridColumns;
+  let maxX = 0;
+  let minY = gridRows;
+  let maxY = 0;
+  let foundWall = false;
+
+  for (let y = 0; y < gridRows; y++) {
+    for (let x = 0; x < gridColumns; x++) {
+      if (grid[y][x] === IMPASSABLE) {
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+        foundWall = true;
+      }
+    }
+  }
+
+  if (!foundWall) {
+    circuitPositionX = 0;
+    circuitPositionY = 0;
+    return;
+  }
+
+  let centerX = (minX + maxX + 1) / 2 * CELL_SIZE;
+  let centerY = (minY + maxY + 1) / 2 * CELL_SIZE;
+
+  circuitPositionX = width / 2 - centerX * circuitScale + circuitShiftX;
+  circuitPositionY = height / 2 - centerY * circuitScale + circuitShiftY;
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+  updateButtonPositions();
+  centerCircuit();
+}
+
+function showCoordinates() {
+  let gridX = screenToColumn(mouseX);
+  let gridY = screenToRow(mouseY);
+
+  fill("black");
+  noStroke();
+  textSize(18);
+  textAlign(LEFT, TOP);
+
+  text("X: " + gridX + "   Y: " + gridY, 20, 75);
+
+  textAlign(CENTER, CENTER);
+}
+
+
 // MOUSE AND KEYBOARD INPUTS
 function mousePressed() {
 
   // Home button
-
   if (gameState !== "home" &&
     isMouseOver(homeButtonX, homeButtonY, homeButtonWidth, homeButtonHeight)) {
-
     gameState = "home";
     return;
   }
 
   // Restart button
-
   if ((gameState === "playing" || gameState === "finished" || gameState === "won") &&
     isMouseOver(restartButtonX, restartButtonY, restartButtonWidth, restartButtonHeight)) {
-
     restartCircuit();
     return;
   }
 
   // Menu buttons
-
   if (gameState === "home") {
 
     // Yas Marina
-
     if (isMouseOver(menuButtonX, menuButtonY, menuButtonWidth, menuButtonHeight)) {
-
       circuitShiftX = 0;
       circuitShiftY = 0;
-
-      startCircuit(yasMarina, redBullStartingPosition, ferrariStartingPosition, yasScale, false);
+      startCircuit(yasMarina, redBullStartingPosition, ferrariStartingPosition, yasScale, CIRCUIT_SETTINGS.yasMarina, false);
     }
-
     // Circuit template
-
     else if (isMouseOver(menuButtonX, menuButtonY + 100, menuButtonWidth, menuButtonHeight)) {
-
       circuitShiftX = 0;
       circuitShiftY = 0;
-
       startTemplate();
     }
-
     // Monaco
-
     else if (isMouseOver(menuButtonX, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
-
       circuitShiftX = 0;
       circuitShiftY = 52;
-
-      startCircuit(deMonaco, monacoRedBullStart, monacoFerrariStart, monacoScale, true);
+      startCircuit(deMonaco, monacoRedBullStart, monacoFerrariStart, monacoScale, CIRCUIT_SETTINGS.monaco, false);
     }
   }
 
   // Circuit editing
-
   else if (gameState === "editing") {
-
     // Save the grid before painting
-
     gridBeforePainting = grid.map(row => [...row]);
 
     if (kerbPaintMode) {
       paintKerbCell();
     }
-
     else {
       paintCell();
     }
@@ -850,21 +843,23 @@ function mouseDragged() {
   }
 }
 
+function mouseReleased() {
+  previousKerbX = -1;
+  previousKerbY = -1;
+  saveMonacoProgress();   // save once per stroke
+}
+
 function keyPressed(event) {
   // Press P to save the circuit and start racing
   if ((key === "p" || key === "P") && gameState === "editing" && currentCircuit) {
-
     savedEditedGrid = grid.map(row => [...row]);
-
     kerbPaintMode = false;
     finishPaintMode = false;
-
     gameState = "playing";
   }
 
   // Select a colour using number keys
   if (currentPalette) {
-
     const colors = Object.values(currentPalette);
     const index = Number(key) - 1;
 
@@ -880,16 +875,15 @@ function keyPressed(event) {
 
   // K to paint kerbs
   if ((key === "k" || key === "K") && !kerbPaintMode) {
-
     kerbPaintMode = true;
     kerbStripe = 0;
-
     previousKerbX = -1;
     previousKerbY = -1;
   }
 
   // Undo (Cmd + Z on Mac, Ctrl + Z on Windows)
-  if ((key === "z" || key === "Z") && (event.metaKey || event.ctrlKey) &&gameState === "editing" && gridBeforePainting !== null) {
+  if ((key === "z" || key === "Z") && (event.metaKey || event.ctrlKey) &&
+    gameState === "editing" && gridBeforePainting !== null) {
     grid = gridBeforePainting;
     gridBeforePainting = null;
     return false;
@@ -901,7 +895,8 @@ function keyPressed(event) {
   }
 
   // Press R to restart the race
-  if ((key === "r" || key === "R") && (gameState === "playing" || gameState === "finished" || gameState === "won")) {
+  if ((key === "r" || key === "R") &&
+    (gameState === "playing" || gameState === "finished" || gameState === "won")) {
     restartCircuit();
   }
 
@@ -932,68 +927,15 @@ function keyReleased() {
   }
 }
 
-function mouseReleased() {
-  previousKerbX = -1;
-  previousKerbY = -1;
+function screenToColumn(screenX) {
+  return Math.floor((screenX - circuitPositionX) / circuitScale / CELL_SIZE);
 }
 
-
-// CIRCUIT POSITION AND ZOOM
-function enlargeCircuit(amount) {
-  circuitScale = constrain(circuitScale + amount, 0.5, 3);
-  centerCircuit();
+function screenToRow(screenY) {
+  return Math.floor((screenY - circuitPositionY) / circuitScale / CELL_SIZE);
 }
 
-function centerCircuit() {
-  let minX = gridColumns;
-  let maxX = 0;
-
-  let minY = gridRows;
-  let maxY = 0;
-
-  let foundWall = false;
-
-  for (let y = 0; y < gridRows; y++) {
-    for (let x = 0; x < gridColumns; x++) {
-
-      if (grid[y][x] === IMPASSABLE) {
-
-        minX = Math.min(minX, x);
-        maxX = Math.max(maxX, x);
-
-        minY = Math.min(minY, y);
-        maxY = Math.max(maxY, y);
-
-        foundWall = true;
-      }
-    }
-  }
-
-  if (!foundWall) {
-    circuitPositionX = 0;
-    circuitPositionY = 0;
-    return;
-  }
-
-  let centerX = (minX + maxX + 1) / 2 * CELL_SIZE;
-  let centerY = (minY + maxY + 1) / 2 * CELL_SIZE;
-
-  circuitPositionX = width / 2 - centerX * circuitScale + circuitShiftX;
-  circuitPositionY = height / 2 - centerY * circuitScale + circuitShiftY;
-}
-
-function windowResized() {
-
-  resizeCanvas(windowWidth, windowHeight);
-
-  updateButtonPositions();
-  centerCircuit();
-}
-
-
-// CHECK MOUSE POSITION
 function isMouseOver(buttonX, buttonY, buttonWidth, buttonHeight) {
-
   return mouseX >= buttonX && mouseX <= buttonX + buttonWidth &&
     mouseY >= buttonY && mouseY <= buttonY + buttonHeight;
 }
