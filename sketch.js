@@ -14,12 +14,11 @@ const KERB_WHITE = 5;
 
 const CIRCUIT_COLORS = {
   yasMarina: {
-    track: "#333333",
+    track: "#424A53",
     grass: "#477A45",
-    kerbRed: "#E32636",
     white: "#ffffffe3",
     water: "#25BFE0",
-    runoff: "#0bc0b1",
+    runoff: "#0b8f84",
     buildings: "#A6A6A6",
     buildingsDark: "#707070",
   },
@@ -27,7 +26,6 @@ const CIRCUIT_COLORS = {
   monaco: {
     track: "#333333",
     grass: "#477A45",
-    kerbRed: "#E32636",
     white: "#ffffffe3",
     water: "#25BFE0",
     buildings: "#808080",
@@ -92,7 +90,7 @@ let circuitOffsetX = 0;
 let circuitOffsetY = 0;
 let circuitShiftX = 0;
 let circuitShiftY = 0;
-let yasScale = 1.5;
+let yasScale = 1.0;
 let monacoScale = 1.0;
 
 let showCoords = false;
@@ -111,6 +109,7 @@ let lastKerbX = -1;
 let lastKerbY = -1;
 let kerbStripe = 0;
 let previousGrid = null;
+let editedGrid = null;
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -119,7 +118,7 @@ async function setup() {
   cols = Math.floor(width / CELL_SIZE);
   grid = generateEmptyGrid(cols, rows);
 
-  yasMarina = await loadJSON("yas_2.json");
+  yasMarina = await loadJSON("yas_marina.json");
   deMonaco = await loadJSON("monaco.json");
 
   redbullImage = await loadImage("redbull.png");
@@ -194,6 +193,10 @@ function draw() {
 
 // Main circuit logic
 function startCircuit(circuit, rbLine, sfLine, startScale, openEditor = false) {
+  
+  if (openEditor) {
+    editedGrid = null;   // fresh editor session, forget old edits
+  }
   currentCircuit = circuit;
 
   if (circuit === yasMarina) {
@@ -275,7 +278,14 @@ function displayGrid() {
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
 
-      if (grid[y][x] === KERB_RED) {
+if (typeof grid[y][x] === "string") {
+  if (grid[y][x] === "#0b8f84") {
+    fill("#061e1b");
+  } else {
+    fill(grid[y][x]);
+  }
+}
+      else if (grid[y][x] === KERB_RED) {
         fill("#d62938");
       }
       else if (grid[y][x] === KERB_WHITE) {
@@ -490,10 +500,8 @@ let selectedColor;
 
 function selectPalette(circuitName) {
   currentPalette = CIRCUIT_COLORS[circuitName];
-  selectedColor = currentPalette.track;
+  selectedColor = null;
 }
-
-
 
 function paintKerbCell() {
   let x = Math.floor((mouseX - circuitOffsetX) / circuitScale / CELL_SIZE);
@@ -593,11 +601,16 @@ function generateEmptyGrid(gridCols, gridRows) {
 function restartCircuit() {
   if (currentCircuit) {
     startCircuit(currentCircuit, currentRbLine, currentSfLine, currentScale);
+
+    if (editedGrid) {
+      grid = editedGrid.map(row => [...row]);   // put your painting back
+    }
   }
 }
 
 function startTemplate() {
   currentCircuit = null;
+  selectPalette("yasMarina");
   rows = Math.floor(height / CELL_SIZE);
   cols = Math.floor(width / CELL_SIZE);
   grid = generateEmptyGrid(cols, rows);
@@ -649,22 +662,19 @@ function paintCell() {
   let y = Math.floor((mouseY - circuitOffsetY) / circuitScale / CELL_SIZE);
 
   if (x >= 0 && x < cols && y >= 0 && y < rows) {
-    // Erase
+
     if (keyIsDown(SHIFT)) {
       grid[y][x] = OPEN_TILE;
     }
 
-    // White finish line
     else if (finishPaintMode) {
       grid[y][x] = FINISH_LINE;
     }
 
-    // Dark finish line
-    else if (key === "d" || key === "D") {
-      grid[y][x] = DARK_FINISH;
+    else if (selectedColor) {
+      grid[y][x] = selectedColor;
     }
 
-    // Wall
     else {
       grid[y][x] = IMPASSABLE;
     }
@@ -717,7 +727,7 @@ function mousePressed() {
     if (isMouseOver(buttonX, buttonY, buttonW, buttonH)) {
       circuitShiftX = 0;
       circuitShiftY = 0;
-      startCircuit(yasMarina, rbFinishLine, sfFinishLine, yasScale, true);
+      startCircuit(yasMarina, rbFinishLine, sfFinishLine, yasScale);
     }
 
     else if (isMouseOver(buttonX, buttonY + 100, buttonW, buttonH)) {
@@ -762,6 +772,13 @@ function mouseDragged() {
 
 function keyPressed(event) {
 
+    if ((key === "p" || key === "P") && gameState === "editing" && currentCircuit) {
+      editedGrid = grid.map(row => [...row]);
+      kerbPaintMode = false;
+      finishPaintMode = false;
+      gameState = "playing";
+    }
+
   if (currentPalette) {
     const colors = Object.values(currentPalette);
     const index = Number(key) - 1;
@@ -769,6 +786,10 @@ function keyPressed(event) {
     if (index >= 0 && index < colors.length && index < 9) {
       selectedColor = colors[index];
     }
+  }
+
+  if (key === "b" || key === "B") {
+    selectedColor = null;
   }
 
   if ((key === "k" || key === "K") && !kerbPaintMode) {
