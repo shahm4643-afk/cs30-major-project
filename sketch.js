@@ -368,53 +368,53 @@ function displayGrid() {
   pop();
 
   // Draw both cars separately
-if (gameState === "playing" || gameState === "finished" || gameState === "won") {
-  push();
-  translate(circuitPositionX, circuitPositionY);
-  scale(circuitScale);
+  if (gameState === "playing" || gameState === "finished" || gameState === "won") {
+    push();
+    translate(circuitPositionX, circuitPositionY);
+    scale(circuitScale);
 
-  // Get the car size for the selected circuit
-  let carSize = currentCircuitSettings.carSize;
+    // Get the car size for the selected circuit
+    let carSize = currentCircuitSettings.carSize;
 
-  // Red Bull
-  push();
-  translate(redBullX + CELL_SIZE / 2, redBullY + CELL_SIZE / 2);
-  rotate(redBullAngle);
+    // Red Bull
+    push();
+    translate(redBullX + CELL_SIZE / 2, redBullY + CELL_SIZE / 2);
+    rotate(redBullAngle);
 
-  if (redBullImage) {
-    imageMode(CENTER);
-    image(
-      redBullImage,
-      0,
-      0,
-      CELL_SIZE * 4 * carSize,
-      CELL_SIZE * 4 * carSize
-    );
+    if (redBullImage) {
+      imageMode(CENTER);
+      image(
+        redBullImage,
+        0,
+        0,
+        CELL_SIZE * 4 * carSize,
+        CELL_SIZE * 4 * carSize
+      );
+    }
+    pop();
+
+    // Ferrari
+    push();
+    translate(ferrariX + CELL_SIZE / 2, ferrariY + CELL_SIZE / 2);
+    rotate(ferrariAngle);
+
+    if (ferrariImage) {
+      imageMode(CENTER);
+      image(
+        ferrariImage,
+        0,
+        0,
+        CELL_SIZE * 4.3 * carSize,
+        CELL_SIZE * 2.3 * carSize
+      );
+    }
+    pop();
+
+    pop();
+
+    imageMode(CORNER);
+    rectMode(CORNER);
   }
-  pop();
-
-  // Ferrari
-  push();
-  translate(ferrariX + CELL_SIZE / 2, ferrariY + CELL_SIZE / 2);
-  rotate(ferrariAngle);
-
-  if (ferrariImage) {
-    imageMode(CENTER);
-    image(
-      ferrariImage,
-      0,
-      0,
-      CELL_SIZE * 4.3 * carSize,
-      CELL_SIZE * 2.3 * carSize
-    );
-  }
-  pop();
-
-  pop();
-
-  imageMode(CORNER);
-  rectMode(CORNER);
-}
 }
 
 function checkCrash() {
