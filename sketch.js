@@ -210,21 +210,18 @@ function startCircuit(circuit, redBullStart, ferrariStart, startingScale, settin
 
   grid = structuredClone(circuit);
 
-  // Add extra space to Monaco only
+  // Add extra space to Monaco 
   if (circuit === deMonaco) {
-    // Add 60 empty columns to the right
     for (let y = 0; y < grid.length; y++) {
       for (let x = 0; x < 60; x++) {
         grid[y].push(OPEN_TILE);
       }
     }
 
-    // Add 70 empty rows to the top
     for (let y = 0; y < 70; y++) {
       grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
     }
 
-    // Add 30 empty rows to the bottom
     for (let y = 0; y < 30; y++) {
       grid.push(Array(grid[0].length).fill(OPEN_TILE));
     }
@@ -814,7 +811,7 @@ function mousePressed() {
     else if (isMouseOver(menuButtonX, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
       circuitShiftX = 0;
       circuitShiftY = 52;
-      startCircuit(deMonaco, monacoRedBullStart, monacoFerrariStart, monacoScale, CIRCUIT_SETTINGS.monaco, false);
+      startCircuit(deMonaco, monacoRedBullStart, monacoFerrariStart, monacoScale, CIRCUIT_SETTINGS.monaco, true);
     }
   }
 
@@ -846,7 +843,6 @@ function mouseDragged() {
 function mouseReleased() {
   previousKerbX = -1;
   previousKerbY = -1;
-  saveMonacoProgress();   // save once per stroke
 }
 
 function keyPressed(event) {
@@ -919,7 +915,6 @@ function keyReleased() {
   if (key === "f" || key === "F") {
     finishPaintMode = false;
   }
-
   if (key === "k" || key === "K") {
     kerbPaintMode = false;
     previousKerbX = -1;
