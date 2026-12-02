@@ -20,7 +20,8 @@ I am going to make a Formula 1 Racing game. You will be able to race in differen
 
 - Personal Records: Save each player's best lap time for every circuit so they can track their own progress.
 
-- Global Rankings: Display the top 3 fastest players on each circuit, including their usernames, teams, and lap times.
+- Your car should slow down as soon as you're off track. Maybe display track limit warning message.
+
 
 
 ## Nice to Have List
@@ -37,4 +38,4 @@ I am going to make a Formula 1 Racing game. You will be able to race in differen
 
 - Leaderboards: Display the fastest lap times and best race results.
 
-- Global Leaderboards: Store the fastest lap times for every circuit in an online database. Whenever someone completes a lap, their time is compared with the existing records. Players from anywhere in the world can view the fastest times on each track and compete to become the global record holder.
+- Sector Times (Purple, Green, Yellow): Divide each track's JSON data into 3 sectors. Display F1-style color-coded live feedback as they cross each sector line (Yellow = slower than personal best, Green = personal best, Purple = overall fastest).
