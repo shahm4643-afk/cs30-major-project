@@ -73,16 +73,16 @@ let restartButtonHeight = 40;
 let restartButtonX, restartButtonY;
 
 // STARTING POSITIONS
-let redBullStartingPosition = { x: 124, y: 48 };
-let ferrariStartingPosition = { x: 124, y: 53 };
+let redBullStartingPosition = { x: 124, y: 118 };
+let ferrariStartingPosition = { x: 124, y: 123 };
 let monacoRedBullStart = { x: 134, y: 512 };
 let monacoFerrariStart = { x: 134, y: 517 };
 
 // CAR IMAGES AND PHYSICS
 let redBullImage;
 let redBullSpeed = 0;
-let redBullAcceleration = 0.18;
-let redBullMaxSpeed = 9.5;
+let redBullAcceleration = 0.2;
+let redBullMaxSpeed = 10;
 let redBullFriction = 0.98;
 let redBullTurnSpeed = 0.067;
 let redBullAngle = 0;
@@ -108,8 +108,8 @@ let circuitPositionX = 0;
 let circuitPositionY = 0;
 let circuitShiftX = 0;
 let circuitShiftY = 0;
-let yasScale = 1.0;
-let monacoScale = 1.0;
+let yasScale = 1.5;
+let monacoScale = 1.2;
 
 // LAP TIMES
 let redBullStartTime = 0;
@@ -217,16 +217,26 @@ function startCircuit(circuit, redBullStart, ferrariStart, startingScale, settin
         grid[y].push(OPEN_TILE);
       }
     }
-
     for (let y = 0; y < 70; y++) {
       grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
     }
-
     for (let y = 0; y < 30; y++) {
       grid.push(Array(grid[0].length).fill(OPEN_TILE));
     }
   }
-
+  if (circuit === yasMarina) {
+    for (let y = 0; y < grid.length; y++) {
+      for (let x = 0; x < 60; x++) {
+        grid[y].push(OPEN_TILE);
+      }
+    }
+    for (let y = 0; y < 70; y++) {
+      grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
+    }
+    for (let y = 0; y < 30; y++) {
+      grid.push(Array(grid[0].length).fill(OPEN_TILE));
+    }
+  }
   // Update grid dimensions
   gridRows = grid.length;
   gridColumns = grid[0].length;
@@ -811,7 +821,7 @@ function mousePressed() {
     else if (isMouseOver(menuButtonX, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
       circuitShiftX = 0;
       circuitShiftY = 52;
-      startCircuit(deMonaco, monacoRedBullStart, monacoFerrariStart, monacoScale, CIRCUIT_SETTINGS.monaco, true);
+      startCircuit(deMonaco, monacoRedBullStart, monacoFerrariStart, monacoScale, CIRCUIT_SETTINGS.monaco, false);
     }
   }
 
