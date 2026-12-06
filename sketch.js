@@ -147,10 +147,21 @@ async function setup() {
   ferrariImage = await loadImage("ferrari.png");
 
   updateButtonPositions();
+
+  // Start Monaco
+  circuitShiftY = 52;
+
+  startCircuit(
+    deMonaco,
+    monacoRedBullStart,
+    monacoFerrariStart,
+    monacoScale,
+    CIRCUIT_SETTINGS.monaco
+  );
 }
 
 function draw() {
-  background(150);
+  background("#10141c");
 
   if (gameState === "editing") {
     displayGrid();
@@ -369,9 +380,8 @@ function displayGrid() {
         fill("#7caba9");
       }
       else {
-        fill(220);
+          fill(gameState === "editing" ? 220 : "#10141c");
       }
-
       square(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE);
     }
   }

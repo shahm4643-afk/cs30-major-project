@@ -732,27 +732,67 @@ body {
 }
 
 .circuits .list .item .content .button {
-  margin-top: 24px;
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.circuits .list .item .content button {
-  height: 42px;
-  padding: 0 24px;
-  border-radius: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
-  font-family: "Barlow Condensed", sans-serif;
-  letter-spacing: 0.18em;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.25s ease;
+/* Shared Circuit Buttons */
+
+.circuits .list .item .content .circuit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 112px;
+    height: 42px;
+    padding: 0;
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 30px;
+
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.25s ease;
 }
 
-.circuits .list .item .content button:hover {
-  background: #e8002d;
-  border-color: #e8002d;
-  transform: translateY(-2px);
+.circuits .list .item .content .circuit-button:hover {
+    background: #e8002d;
+    border-color: #e8002d;
+    transform: translateY(-2px);
+}
+
+.circuit-race-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 24px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+    font-family: "Barlow Condensed", sans-serif;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.circuit-race-button:hover {
+    background: #e8002d;
+    border-color: #e8002d;
+    transform: translateY(-2px);
 }
 
 /* thumbnails */
