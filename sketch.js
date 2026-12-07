@@ -150,6 +150,8 @@ let savedEditedGrid = null;
 let currentPalette;
 let selectedColor;
 
+let redBullRingReference;
+let referenceOpacity = 150;
 
 // SETUP
 async function setup() {
@@ -163,6 +165,8 @@ async function setup() {
   yasMarina = await loadJSON("yasMarina.json");
   deMonaco = await loadJSON("monaco.json");
   redBullRing = await loadJSON("redBullRing.json");
+
+  redBullRingReference = await loadImage("edbull_ring_reference.png");
 
   // Temporary image until the driver selection page is connected
   temporaryCarImage = await loadImage("redbull.png");
@@ -188,7 +192,7 @@ async function setup() {
 
 
 function draw() {
-  background("#10141c");
+  background("#1b2333");
 
   if (gameState === "editing") {
     displayGrid();
@@ -305,7 +309,8 @@ function startCircuit(circuit, startPosition, startingScale, settings, startInEd
     }
   }
 
-
+  // Load saved progress for this circuit
+  loadProgress();
   gridRows = grid.length;
   gridColumns = grid[0].length;
 
@@ -394,6 +399,24 @@ function displayGrid() {
   push();
   translate(circuitPositionX, circuitPositionY);
   scale(circuitScale);
+  // Red Bull Ring reference image
+    if (
+        gameState === "editing" &&
+        currentCircuit === redBullRing &&
+        redBullRingReference
+    ) {
+        tint(255, referenceOpacity);
+
+        image(
+            redBullRingReference,
+            250,
+            500 * CELL_SIZE+250,
+            redBullRing[0].length * CELL_SIZE*1,
+            redBullRing.length * CELL_SIZE*1
+        );
+
+        noTint();
+    }
 
   if (gameState === "editing") {
     stroke(160);
@@ -440,8 +463,15 @@ function displayGrid() {
         fill("#7caba9");
       }
 
+      else if (
+          gameState === "editing" &&
+          currentCircuit === redBullRing &&
+          grid[y][x] === OPEN_TILE
+      ) {
+          noFill();
+      }
       else {
-        fill(gameState === "editing" ? 220 : "#10141c");
+          fill(gameState === "editing" ? 220 : "#2c3443");
       }
 
       square(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE);
@@ -818,6 +848,12 @@ function centerCircuit() {
   if (!foundWall) {
     circuitPositionX = 0;
     circuitPositionY = 0;
+
+    // Red Bull Ring with no walls yet: jump to the reference picture
+    if (currentCircuit === redBullRing) {
+      circuitPositionY = -500 * CELL_SIZE * circuitScale;
+    }
+
     return;
   }
 
@@ -944,6 +980,7 @@ function mouseDragged() {
 function mouseReleased() {
   previousKerbX = -1;
   previousKerbY = -1;
+  saveProgress();
 }
 
 
@@ -973,7 +1010,7 @@ function keyPressed(event) {
   if (key === "b" || key === "B") {
     selectedColor = null;
   }
-
+  
 
   // K to paint kerbs
   if ((key === "k" || key === "K") && !kerbPaintMode) {
@@ -988,6 +1025,7 @@ function keyPressed(event) {
   if ((key === "z" || key === "Z") && (event.metaKey || event.ctrlKey) &&
     gameState === "editing" && gridBeforePainting !== null) {
     grid = gridBeforePainting;
+    saveProgress();
     gridBeforePainting = null;
     return false;
   }
@@ -1050,4 +1088,34 @@ function screenToRow(screenY) {
 function isMouseOver(buttonX, buttonY, buttonWidth, buttonHeight) {
   return mouseX >= buttonX && mouseX <= buttonX + buttonWidth &&
     mouseY >= buttonY && mouseY <= buttonY + buttonHeight;
+}
+
+// SAVE AND LOAD PROGRESS
+function getSaveName() {
+  if (currentCircuit === yasMarina) {
+    return "save_yasMarina";
+  }
+  if (currentCircuit === deMonaco) {
+    return "save_monaco";
+  }
+  return "save_redBullRing";
+}
+
+function saveProgress() {
+  if (currentCircuit && gameState === "editing") {
+    try {
+      localStorage.setItem(getSaveName(), JSON.stringify(grid));
+    }
+    catch (error) {
+      console.log("Could not save", error);
+    }
+  }
+}
+
+function loadProgress() {
+  let saved = localStorage.getItem(getSaveName());
+
+  if (saved) {
+    grid = JSON.parse(saved);
+  }
 }
