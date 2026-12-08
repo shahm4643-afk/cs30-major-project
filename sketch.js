@@ -209,14 +209,84 @@ class Car {
 const DRIVERS = {
   maxVerstappen: {
     name: "Max Verstappen",
-    team: "Red Bull Racing",
+    team: "RedBull",
     image: "max.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
     turnSpeed: 0.067,
   },
-}
+
+  isackHadjar: {
+    name: "Isack Hadjar",
+    team: "RedBull",
+    image: "hadjar.png",
+    acceleration: 0.2,
+    maxSpeed: 10,
+    friction: 0.98,
+    turnSpeed: 0.067,
+  },
+
+  landoNorris: {
+    name: "Lando Norris",
+    team: "McLaren",
+    image: "lando.png",
+    acceleration: 0.2,
+    maxSpeed: 10,
+    friction: 0.98,
+    turnSpeed: 0.067,
+  },
+
+  oscarPiastri: {
+    name: "Oscar Piastri",
+    team: "McLaren",
+    image: "oscar.png",
+    acceleration: 0.2,
+    maxSpeed: 10,
+    friction: 0.98,
+    turnSpeed: 0.067,
+  },
+
+  lewisHamilton: {
+    name: "Lewis Hamilton",
+    team: "Ferrari",
+    image: "lewis.png",
+    acceleration: 0.2,
+    maxSpeed: 10,
+    friction: 0.98,
+    turnSpeed: 0.067,
+  },
+
+  charlesLeclerc: {
+    name: "Charles Leclerc",
+    team: "Ferrari",
+    image: "charles.png",
+    acceleration: 0.2,
+    maxSpeed: 10,
+    friction: 0.98,
+    turnSpeed: 0.067,
+  },
+
+  georgeRussel: {
+    name: "George Russel",
+    team: "Mercedes",
+    image: "russel.png",
+    acceleration: 0.2,
+    maxSpeed: 10,
+    friction: 0.98,
+    turnSpeed: 0.067,
+  },
+
+  kimiAntonelli: {
+    name: "Kimi Antonelli",
+    team: "Mercedes",
+    image: "kimi.png",
+    acceleration: 0.2,
+    maxSpeed: 10,
+    friction: 0.98,
+    turnSpeed: 0.067,
+  },
+};
 
 // GLOBAL VARIABLES
 let gridRows, gridColumns, grid;
@@ -639,10 +709,10 @@ function handleMovement() {
 
   if (playerGridX < 0 || playerGridX >= gridColumns || playerGridY < 0 || playerGridY >= gridRows || grid[playerGridY][playerGridX] !== currentPalette.track
   ) {
-      playerCar.speed *= 0.85;
+    playerCar.speed *= 0.85;
   }
   else {
-      playerCar.speed *= playerCar.driver.friction;
+    playerCar.speed *= playerCar.driver.friction;
   }
 
   playerCar.speed = constrain(
@@ -818,9 +888,9 @@ function menuScreen() {
   drawButton("Redbull Ring", menuButtonX, menuButtonY + 300);
 
   drawButton("Spa", menuButtonX + 300, menuButtonY);
-  drawButton("Monza", menuButtonX + 300, menuButtonY+200);
-  drawButton("Silverstone", menuButtonX + 300, menuButtonY+300);
-  drawButton("Las Vegas", menuButtonX + 300, menuButtonY+100);
+  drawButton("Montreal", menuButtonX + 300, menuButtonY + 100);
+  drawButton("Monza", menuButtonX + 300, menuButtonY + 200);
+  drawButton("Silverstone", menuButtonX + 300, menuButtonY + 300);
 }
 
 
@@ -1026,6 +1096,14 @@ function mousePressed() {
     // Spa
     else if (isMouseOver(menuButtonX + 300, menuButtonY, menuButtonWidth, menuButtonHeight)) {
       startCircuit(CIRCUITS.spa);
+    }
+
+    else if (isMouseOver(menuButtonX + 300, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
+      startCircuit(CIRCUITS.monza);
+    }
+
+    else if (isMouseOver(menuButtonX + 300, menuButtonY + 300, menuButtonWidth, menuButtonHeight)) {
+      startCircuit(CIRCUITS.silverstone);
     }
   }
 
