@@ -15,6 +15,7 @@ const CELL_SIZE = 10;
 const DARK_FINISH = 3;
 const KERB_RED = 4;
 const KERB_WHITE = 5;
+const EXTRA_SPACE = 500;
 
 
 // CIRCUIT COLORS
@@ -22,40 +23,152 @@ const CIRCUIT_COLORS = {
   yasMarina: {
     track: "#585757",
     grass: "#477A45",
-    white: "#ffffffe3",
+    white: "#FFFFFF",
     water: "#25BFE0",
-    runoff: "#0b8f84",
+    runoff: "#0B8F84",
     buildings: "#A6A6A6",
     buildingsDark: "#707070",
   },
 
   monaco: {
     track: "#585757",
-    grass: "#011401",
-    white: "#ffffffe3",
-    water: "#25BFE0",
-    runoff: "#C8B58D",
+    grass: "#53634B",
+    white: "#FFFFFF",
+    water: "#168FC1",
+    runoff: "#B8A98D",
+    buildings: "#B8B8B8",
+    buildingsDark: "#777777",
+  },
+
+  redBullRing: {
+    track: "#585757",
+    grass: "#477A3C",
+    white: "#FFFFFF",
+    water: "#4B91A0",
+    runoff: "#C8B7A0",
+    buildings: "#A6A6A6",
+    buildingsDark: "#707070",
+  },
+
+  spa: {
+    track: "#585757",
+    grass: "#315B35",
+    white: "#FFFFFF",
+    water: "#477E8C",
+    runoff: "#B9B9B9",
+    buildings: "#858585",
+    buildingsDark: "#555555",
+  },
+
+  monza: {
+    track: "#585757",
+    grass: "#315D32",
+    white: "#FFFFFF",
+    water: "#3985A0",
+    runoff: "#B8B8B8",
+    buildings: "#A6A6A6",
+    buildingsDark: "#707070",
+  },
+
+  silverstone: {
+    track: "#585757",
+    grass: "#477A45",
+    white: "#FFFFFF",
+    water: "#438A9A",
+    runoff: "#B9B9B9",
+    buildings: "#A6A6A6",
+    buildingsDark: "#707070",
+  },
+
+  montreal: {
+    track: "#585757",
+    grass: "#397044",
+    white: "#FFFFFF",
+    water: "#287DA5",
+    runoff: "#B8B8B8",
+    buildings: "#929292",
+    buildingsDark: "#626262",
   },
 };
 
-
-// CIRCUIT SETTINGS
-const CIRCUIT_SETTINGS = {
+// CIRCUITS
+const CIRCUITS = {
   yasMarina: {
+    file: "yasMarina.json",
+    palette: "yasMarina",
+    startPosition: { x: 624, y: 550 },
+    scale: 1.5,
+    shiftY: 0,
     carSize: 1,
     startingAngle: 0,
+    openInEditor: false,
   },
 
   monaco: {
+    file: "monaco.json",
+    palette: "monaco",
+    startPosition: { x: 634, y: 1012 },
+    scale: 1.2,
+    shiftY: 52,
     carSize: 1.3,
     startingAngle: 180,
+    openInEditor: false,
   },
 
-  redbullRing: {
+  redBullRing: {
+    file: "redBullRing.json",
+    palette: "redBullRing",
+    startPosition: { x: 500, y: 500 },
+    scale: 1,
+    shiftY: 0,
     carSize: 1,
     startingAngle: 0,
+    openInEditor: true,
   },
 
+  spa: {
+    file: "spaFrancorchamps.json",
+    palette: "spa",
+    startPosition: { x: 0, y: 0 },
+    scale: 1,
+    shiftY: 0,
+    carSize: 1,
+    startingAngle: 0,
+    openInEditor: true,
+  },
+
+  monza: {
+    file: "monza.json",
+    palette: "monza",
+    startPosition: { x: 0, y: 0 },
+    scale: 1,
+    shiftY: 0,
+    carSize: 1,
+    startingAngle: 0,
+    openInEditor: true,
+  },
+
+  silverstone: {
+    file: "silverstone.json",
+    palette: "silverstone",
+    startPosition: { x: 0, y: 0 },
+    scale: 1,
+    shiftY: 0,
+    carSize: 1,
+    startingAngle: 0,
+    openInEditor: true,
+  },
+
+  montreal: {
+    file: "montreal.json",
+    palette: "montreal",
+    startPosition: { x: 0, y: 0 },
+    scale: 1,
+    shiftY: 0,
+    carSize: 1,
+    startingAngle: 0,
+    openInEditor: true,
+  },
 };
 
 
@@ -92,27 +205,29 @@ class Car {
   }
 }
 
+// DRIVERS
+const DRIVERS = {
+  maxVerstappen: {
+    name: "Max Verstappen",
+    team: "Red Bull Racing",
+    image: "max.png",
+    acceleration: 0.2,
+    maxSpeed: 10,
+    friction: 0.98,
+    turnSpeed: 0.067,
+  },
+}
 
 // GLOBAL VARIABLES
-let gridRows, gridColumns, grid, yasMarina, deMonaco, redBullRing;
-let monza, spaFran, silverstone, lasVegas;
+let gridRows, gridColumns, grid;
 
 let gameState = "home";
 let finishPaintMode = false;
 let currentCircuit;
-let currentCircuitStartPosition;
-let currentCircuitScale;
-let currentCircuitSettings;
 
 let playerCar;
 let selectedDriver;
 let temporaryCarImage;
-
-
-// CIRCUIT STARTING POSITIONS
-let yasMarinaStartPosition = { x: 124, y: 118 };
-let monacoStartPosition = { x: 134, y: 512 };
-let redbullRingStartPosition = {x: 0, y: 0};
 
 
 // BUTTON SIZES AND POSITIONS
@@ -135,9 +250,6 @@ let circuitPositionX = 0;
 let circuitPositionY = 0;
 let circuitShiftX = 0;
 let circuitShiftY = 0;
-let yasScale = 1.5;
-let monacoScale = 1.2;
-let redbullRingScale = 1;
 
 
 // CIRCUIT EDITOR
@@ -150,8 +262,9 @@ let savedEditedGrid = null;
 let currentPalette;
 let selectedColor;
 
-let redBullRingReference;
+let circuitReference;
 let referenceOpacity = 150;
+
 
 // SETUP
 async function setup() {
@@ -162,17 +275,18 @@ async function setup() {
   gridColumns = Math.floor(width / CELL_SIZE);
   grid = generateEmptyGrid(gridColumns, gridRows);
 
-  yasMarina = await loadJSON("yasMarina.json");
-  deMonaco = await loadJSON("monaco.json");
-  redBullRing = await loadJSON("redBullRing.json");
+  // Load every circuit's file and give each one its name
+  for (let name in CIRCUITS) {
+    CIRCUITS[name].id = name;
+    CIRCUITS[name].data = await loadJSON(CIRCUITS[name].file);
+  }
 
-  redBullRingReference = await loadImage("edbull_ring_reference.png");
+  circuitReference = await loadImage("ref.png");
 
   // Temporary image until the driver selection page is connected
   temporaryCarImage = await loadImage("redbull.png");
 
-  // Temporary default driver
-  // The selected driver will come from the driver page later.
+  // Temporary 
   selectedDriver = new Driver(
     "Default Driver",
     "Default Team",
@@ -185,14 +299,11 @@ async function setup() {
 
   updateButtonPositions();
 
-  // // Start Monaco for testing
-  // circuitShiftY = 52;
-  // startCircuit(deMonaco, monacoStartPosition, monacoScale, CIRCUIT_SETTINGS.monaco);
 }
 
 
 function draw() {
-  background("#1b2333");
+  background("#bdbdbd");
 
   if (gameState === "editing") {
     displayGrid();
@@ -236,77 +347,28 @@ function draw() {
 
 
 // CIRCUIT SETUP
-function startCircuit(circuit, startPosition, startingScale, settings, startInEditor = false) {
-  if (startInEditor) {
+function startCircuit(circuit) {
+  if (circuit.openInEditor) {
     savedEditedGrid = null;
   }
 
   currentCircuit = circuit;
-  currentCircuitStartPosition = { x: startPosition.x, y: startPosition.y };
-  currentCircuitScale = startingScale;
-  currentCircuitSettings = settings;
+  selectPalette(circuit.palette);
 
-  if (circuit === yasMarina) {
-    selectPalette("yasMarina");
+  circuitShiftX = 0;
+  circuitShiftY = circuit.shiftY;
+
+  grid = structuredClone(circuit.data);
+
+  // Add extra space to every circuit
+  for (let row of grid) {
+    row.unshift(...Array(EXTRA_SPACE).fill(OPEN_TILE));
+    row.push(...Array(EXTRA_SPACE).fill(OPEN_TILE));
   }
 
-  else if (circuit === deMonaco) {
-    selectPalette("monaco");
-  }
-
-  grid = structuredClone(circuit);
-
-
-  // Add extra space to Monaco
-  if (circuit === deMonaco) {
-    for (let y = 0; y < grid.length; y++) {
-      for (let x = 0; x < 60; x++) {
-        grid[y].push(OPEN_TILE);
-      }
-    }
-
-    for (let y = 0; y < 70; y++) {
-      grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
-    }
-
-    for (let y = 0; y < 30; y++) {
-      grid.push(Array(grid[0].length).fill(OPEN_TILE));
-    }
-  }
-
-
-  // Add extra space to Yas Marina
-  if (circuit === yasMarina) {
-    for (let y = 0; y < grid.length; y++) {
-      for (let x = 0; x < 60; x++) {
-        grid[y].push(OPEN_TILE);
-      }
-    }
-
-    for (let y = 0; y < 70; y++) {
-      grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
-    }
-
-    for (let y = 0; y < 30; y++) {
-      grid.push(Array(grid[0].length).fill(OPEN_TILE));
-    }
-  }
-
-  // Add extra space to Monaco
-  if (circuit === redBullRing) {
-    for (let y = 0; y < grid.length; y++) {
-      for (let x = 0; x < 500; x++) {
-        grid[y].push(OPEN_TILE);
-      }
-    }
-
-    for (let y = 0; y < 500; y++) {
-      grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
-    }
-
-    for (let y = 0; y < 500; y++) {
-      grid.push(Array(grid[0].length).fill(OPEN_TILE));
-    }
+  for (let i = 0; i < EXTRA_SPACE; i++) {
+    grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
+    grid.push(Array(grid[0].length).fill(OPEN_TILE));
   }
 
   // Load saved progress for this circuit
@@ -314,30 +376,24 @@ function startCircuit(circuit, startPosition, startingScale, settings, startInEd
   gridRows = grid.length;
   gridColumns = grid[0].length;
 
-
-  // Create one car using the selected driver's information.
+  // Create one car using the selected driver's information
   playerCar = new Car(
     selectedDriver,
-    startPosition,
-    settings.startingAngle,
-    settings.carSize
+    circuit.startPosition,
+    circuit.startingAngle,
+    circuit.carSize
   );
 
-  circuitScale = startingScale;
+  circuitScale = circuit.scale;
+  gameState = circuit.openInEditor ? "editing" : "playing";
   centerCircuit();
 
-  gameState = startInEditor ? "editing" : "playing";
 }
 
 
 function restartCircuit() {
   if (currentCircuit) {
-    startCircuit(
-      currentCircuit,
-      currentCircuitStartPosition,
-      currentCircuitScale,
-      currentCircuitSettings
-    );
+    startCircuit(currentCircuit);
 
     if (savedEditedGrid) {
       grid = savedEditedGrid.map(row => [...row]);
@@ -350,15 +406,24 @@ function restartCircuit() {
 
 
 function startTemplate() {
+
   currentCircuit = null;
   selectPalette("yasMarina");
 
-  gridRows = Math.floor(height / CELL_SIZE);
-  gridColumns = Math.floor(width / CELL_SIZE);
-  grid = generateEmptyGrid(gridColumns, gridRows);
+  // Create a large empty grid with 500 extra cells on every side
+  grid = generateEmptyGrid(
+    Math.floor(width / CELL_SIZE) + EXTRA_SPACE * 2,
+    Math.floor(height / CELL_SIZE) + EXTRA_SPACE * 2
+  );
+
+  gridRows = grid.length;
+  gridColumns = grid[0].length;
 
   circuitScale = 1;
-  centerCircuit();
+
+  // Start viewing the middle of the large grid
+  circuitPositionX = -EXTRA_SPACE * CELL_SIZE;
+  circuitPositionY = -EXTRA_SPACE * CELL_SIZE;
 
   gameState = "editing";
 }
@@ -388,90 +453,96 @@ function selectPalette(circuitName) {
 // DISPLAY CIRCUIT
 function displayGrid() {
 
+  // Racing: one background colour instead of drawing every empty cell
+  if (gameState !== "editing") {
+    background("#2c3443");
+  }
+
   // Only draw the cells that are on screen, so the game doesn't lag
   let firstColumn = max(0, screenToColumn(0));
   let lastColumn = min(gridColumns - 1, screenToColumn(width));
   let firstRow = max(0, screenToRow(0));
   let lastRow = min(gridRows - 1, screenToRow(height));
 
-
   // Draw the circuit
   push();
   translate(circuitPositionX, circuitPositionY);
   scale(circuitScale);
-  // Red Bull Ring reference image
-    if (
-        gameState === "editing" &&
-        currentCircuit === redBullRing &&
-        redBullRingReference
-    ) {
-        tint(255, referenceOpacity);
 
-        image(
-            redBullRingReference,
-            250,
-            500 * CELL_SIZE+250,
-            redBullRing[0].length * CELL_SIZE*1,
-            redBullRing.length * CELL_SIZE*1
-        );
+  // Spa reference image
+  if (
+    gameState === "editing" &&
+    currentCircuit === CIRCUITS.spa &&
+    circuitReference
+  ) {
+    let data = CIRCUITS.spa.data;
 
-        noTint();
-    }
+    tint(255, referenceOpacity);
+
+    image(
+      circuitReference,
+      EXTRA_SPACE * CELL_SIZE,
+      EXTRA_SPACE * CELL_SIZE,
+      data[0].length * CELL_SIZE*0.26,
+      data.length * CELL_SIZE*0.12
+    );
+
+    noTint();
+  }
 
   if (gameState === "editing") {
     stroke(160);
     strokeWeight(0.5);
   }
-
   else {
     noStroke();
   }
 
-
   for (let y = firstRow; y <= lastRow; y++) {
     for (let x = firstColumn; x <= lastColumn; x++) {
+      let cell = grid[y][x];
 
-      if (typeof grid[y][x] === "string") {
-        fill(grid[y][x]);
+      // Racing: empty cells are already the background colour
+      if (gameState !== "editing" && cell === OPEN_TILE) {
+        continue;
       }
 
-      else if (grid[y][x] === KERB_RED) {
+      if (typeof cell === "string") {
+        fill(cell);
+      }
+      else if (cell === KERB_RED) {
         fill("#d62938");
       }
-
-      else if (grid[y][x] === KERB_WHITE) {
+      else if (cell === KERB_WHITE) {
         fill("#e4dede");
       }
-
-      else if (grid[y][x] === IMPASSABLE) {
+      else if (cell === IMPASSABLE) {
         fill("black");
       }
-
-      else if (grid[y][x] === FINISH_LINE) {
+      else if (cell === FINISH_LINE) {
         fill("white");
       }
-
-      else if (grid[y][x] === DARK_FINISH) {
+      else if (cell === DARK_FINISH) {
         fill(51, 51, 51);
       }
-
-      else if (currentCircuit === yasMarina && gameState === "editing") {
+      else if (currentCircuit === CIRCUITS.yasMarina) {
         fill("#a1aea1");
       }
-
-      else if (currentCircuit === deMonaco && gameState === "editing") {
+      else if (currentCircuit === CIRCUITS.monaco) {
         fill("#7caba9");
       }
-
       else if (
-          gameState === "editing" &&
-          currentCircuit === redBullRing &&
-          grid[y][x] === OPEN_TILE
+        gameState === "editing" &&
+        (
+          currentCircuit === CIRCUITS.redBullRing ||
+          currentCircuit === CIRCUITS.spa
+        ) &&
+        cell === OPEN_TILE
       ) {
-          noFill();
+        noFill();
       }
       else {
-          fill(gameState === "editing" ? 220 : "#2c3443");
+        fill(220);
       }
 
       square(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE);
@@ -480,21 +551,28 @@ function displayGrid() {
 
   pop();
 
-
   // Draw the player's car
-  if (playerCar && (gameState === "playing" || gameState === "finished" || gameState === "won")) {
-
+  if (
+    playerCar &&
+    (
+      gameState === "playing" ||
+      gameState === "finished" ||
+      gameState === "won"
+    )
+  ) {
     push();
     translate(circuitPositionX, circuitPositionY);
     scale(circuitScale);
 
     push();
-    translate(playerCar.x + CELL_SIZE / 2, playerCar.y + CELL_SIZE / 2);
+    translate(
+      playerCar.x + CELL_SIZE / 2,
+      playerCar.y + CELL_SIZE / 2
+    );
     rotate(playerCar.angle);
 
     if (playerCar.driver.image) {
       imageMode(CENTER);
-
       image(
         playerCar.driver.image,
         0,
@@ -511,7 +589,6 @@ function displayGrid() {
     rectMode(CORNER);
   }
 }
-
 
 function checkCrash() {
   if (playerCar && playerCar.state === "crashed") {
@@ -739,6 +816,11 @@ function menuScreen() {
   drawButton("Yas Marina", menuButtonX, menuButtonY + 100);
   drawButton("Circuit De Monaco", menuButtonX, menuButtonY + 200);
   drawButton("Redbull Ring", menuButtonX, menuButtonY + 300);
+
+  drawButton("Spa", menuButtonX + 300, menuButtonY);
+  drawButton("Monza", menuButtonX + 300, menuButtonY+200);
+  drawButton("Silverstone", menuButtonX + 300, menuButtonY+300);
+  drawButton("Las Vegas", menuButtonX + 300, menuButtonY+100);
 }
 
 
@@ -827,6 +909,17 @@ function enlargeCircuit(amount) {
 
 // CENTRE CIRCUIT
 function centerCircuit() {
+
+  // Keep the Spa reference image aligned with the padded grid
+  if (
+    currentCircuit === CIRCUITS.spa &&
+    gameState === "editing"
+  ) {
+    circuitPositionX = -EXTRA_SPACE * CELL_SIZE * circuitScale;
+    circuitPositionY = -EXTRA_SPACE * CELL_SIZE * circuitScale;
+    return;
+  }
+
   let minX = gridColumns;
   let maxX = 0;
   let minY = gridRows;
@@ -848,20 +941,17 @@ function centerCircuit() {
   if (!foundWall) {
     circuitPositionX = 0;
     circuitPositionY = 0;
-
-    // Red Bull Ring with no walls yet: jump to the reference picture
-    if (currentCircuit === redBullRing) {
-      circuitPositionY = -500 * CELL_SIZE * circuitScale;
-    }
-
     return;
   }
 
   let centerX = (minX + maxX + 1) / 2 * CELL_SIZE;
   let centerY = (minY + maxY + 1) / 2 * CELL_SIZE;
 
-  circuitPositionX = width / 2 - centerX * circuitScale + circuitShiftX;
-  circuitPositionY = height / 2 - centerY * circuitScale + circuitShiftY;
+  circuitPositionX =
+    width / 2 - centerX * circuitScale + circuitShiftX;
+
+  circuitPositionY =
+    height / 2 - centerY * circuitScale + circuitShiftY;
 }
 
 
@@ -909,40 +999,33 @@ function mousePressed() {
 
   // Menu buttons
   if (gameState === "home") {
+    savedEditedGrid = null;
 
-    // Yas Marina
+    // Template
     if (isMouseOver(menuButtonX, menuButtonY, menuButtonWidth, menuButtonHeight)) {
       circuitShiftX = 0;
       circuitShiftY = 0;
       startTemplate();
     }
 
-
-    // Circuit template
+    // Yas Marina
     else if (isMouseOver(menuButtonX, menuButtonY + 100, menuButtonWidth, menuButtonHeight)) {
-      circuitShiftX = 0;
-      circuitShiftY = 0;
-      startCircuit(yasMarina, yasMarinaStartPosition, yasScale, CIRCUIT_SETTINGS.yasMarina, false);
-      
+      startCircuit(CIRCUITS.yasMarina);
     }
 
     // Monaco
     else if (isMouseOver(menuButtonX, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
-      circuitShiftX = 0;
-      circuitShiftY = 52;
-
-      startCircuit(
-        deMonaco,
-        monacoStartPosition,
-        monacoScale,
-        CIRCUIT_SETTINGS.monaco,
-        false
-      );
+      startCircuit(CIRCUITS.monaco);
     }
 
-    // Red Bull Ring (starting position and settings still need to be added)
+    // Red Bull Ring
     else if (isMouseOver(menuButtonX, menuButtonY + 300, menuButtonWidth, menuButtonHeight)) {
-      startCircuit(redBullRing, redbullRingStartPosition, redbullRingScale, CIRCUIT_SETTINGS.redbullRing, true)
+      startCircuit(CIRCUITS.redBullRing);
+    }
+
+    // Spa
+    else if (isMouseOver(menuButtonX + 300, menuButtonY, menuButtonWidth, menuButtonHeight)) {
+      startCircuit(CIRCUITS.spa);
     }
   }
 
@@ -956,7 +1039,6 @@ function mousePressed() {
     if (kerbPaintMode) {
       paintKerbCell();
     }
-
     else {
       paintCell();
     }
@@ -1092,13 +1174,7 @@ function isMouseOver(buttonX, buttonY, buttonWidth, buttonHeight) {
 
 // SAVE AND LOAD PROGRESS
 function getSaveName() {
-  if (currentCircuit === yasMarina) {
-    return "save_yasMarina";
-  }
-  if (currentCircuit === deMonaco) {
-    return "save_monaco";
-  }
-  return "save_redBullRing";
+  return "save_" + currentCircuit.id;
 }
 
 function saveProgress() {
@@ -1113,9 +1189,18 @@ function saveProgress() {
 }
 
 function loadProgress() {
+
   let saved = localStorage.getItem(getSaveName());
 
   if (saved) {
-    grid = JSON.parse(saved);
+
+    let savedGrid = JSON.parse(saved);
+
+    if (
+      savedGrid.length === grid.length &&
+      savedGrid[0].length === grid[0].length
+    ) {
+      grid = savedGrid;
+    }
   }
 }
