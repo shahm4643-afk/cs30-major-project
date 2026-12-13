@@ -16,7 +16,9 @@ const EDITOR_BACKGROUND = "#bdbdbd"; // Change this to change the editing backgr
 const DARK_FINISH = 3;
 const KERB_RED = 4;
 const KERB_WHITE = 5;
-const EXTRA_SPACE = 1;
+
+// Empty cells added around every circuit (change these numbers for more room)
+const PADDING = { left: 100, top: 100, right: 1, bottom: 1 };
 
 
 // CIRCUIT COLORS
@@ -43,11 +45,11 @@ const CIRCUIT_COLORS = {
 
   redBullRing: {
     track: "#585757",
-    grass: "#477A3C",
+    grass: "#438B3D",
     white: "#FFFFFF",
     water: "#4B91A0",
-    runoff: "#C8B7A0",
-    buildings: "#A6A6A6",
+    runoff: "	#CBB995",
+    buildings: "#ED2939",
     buildingsDark: "#707070",
   },
 
@@ -55,18 +57,18 @@ const CIRCUIT_COLORS = {
     track: "#585757",
     grass: "#23752b",
     white: "#FFFFFF",
-    water: "#477E8C",
-    runoff: "#B9B9B9",
-    buildings: "#858585",
+    water: "#c80d19",
+    runoff: "#FDDA24",
+    buildings: "#171414",
     buildingsDark: "#555555",
   },
 
   monza: {
     track: "#585757",
-    grass: "#315D32",
+    grass: "#34852D",
     white: "#FFFFFF",
     water: "#3985A0",
-    runoff: "#B8B8B8",
+    runoff: "#D5BD8E",
     buildings: "#A6A6A6",
     buildingsDark: "#707070",
   },
@@ -94,11 +96,12 @@ const CIRCUIT_COLORS = {
 
 
 // CIRCUITS
+// startPosition is measured from the circuit's own file. The padding is added automatically.
 const CIRCUITS = {
   yasMarina: {
     file: "yasMarina.json",
     palette: "yasMarina",
-    startPosition: { x: 624, y: 550 },
+    startPosition: { x: 124, y: 50 },
     scale: 1.5,
     shiftY: 0,
     carSize: 1,
@@ -109,7 +112,7 @@ const CIRCUITS = {
   monaco: {
     file: "monaco.json",
     palette: "monaco",
-    startPosition: { x: 634, y: 1012 },
+    startPosition: { x: 134, y: 512 },
     scale: 1.2,
     shiftY: 52,
     carSize: 1.3,
@@ -119,19 +122,32 @@ const CIRCUITS = {
 
   redBullRing: {
     file: "redBullRing.json",
-    referenceFile: "redBullRing.png",
     palette: "redBullRing",
-    startPosition: { x: 500, y: 500 },
-    scale: 1,
+    startPosition: { x: 513, y: 395 },
+    scale: 0.8,
     shiftY: 0,
-    carSize: 1,
-    startingAngle: 0,
-    openInEditor: true,
+    carSize: 1.5,
+    startingAngle: -34,
+    openInEditor: false,
   },
 
   spa: {
     file: "spaFrancorchamps.json",
     palette: "spa",
+    startPosition: { x: 355, y: 280 },
+    scale: 0.8,
+    shiftY: 0,
+    carSize: 2,
+    startingAngle: 0,
+    openInEditor: false,
+  },
+
+  // These circuits stay disabled until their JSON files are available.
+
+  monza: {
+    file: "monza.json",
+    referenceFile: "monzaref.png",
+    palette: "monza",
     startPosition: { x: 0, y: 0 },
     scale: 1,
     shiftY: 0,
@@ -139,19 +155,6 @@ const CIRCUITS = {
     startingAngle: 0,
     openInEditor: true,
   },
-
-  // These circuits stay disabled until their JSON files are available.
-
-  // monza: {
-  //   file: "monza.json",
-  //   palette: "monza",
-  //   startPosition: { x: 0, y: 0 },
-  //   scale: 1,
-  //   shiftY: 0,
-  //   carSize: 1,
-  //   startingAngle: 0,
-  //   openInEditor: true,
-  // },
 
   // silverstone: {
   //   file: "silverstone.json",
@@ -332,12 +335,12 @@ let circuitShiftY = 0;
 
 
 // CIRCUIT EDITOR
+let paintSize = 5;
 let kerbPaintMode = false;
 let previousKerbX = -1;
 let previousKerbY = -1;
 let kerbStripe = 0;
 let gridBeforePainting = null;
-let savedEditedGrid = null;
 let currentPalette;
 let selectedColor;
 
@@ -399,6 +402,7 @@ function draw() {
   else if (gameState === "playing") {
     handleMovement();
     displayGrid();
+    showCoordinates();
     checkCrash();
     drawTimes();
     drawHomeButton();
@@ -437,26 +441,33 @@ function startCircuit(circuit) {
 
   grid = structuredClone(circuit.data);
 
-  // Add extra space to every circuit
+  // Add extra space around the circuit
   for (let row of grid) {
-    row.unshift(...Array(EXTRA_SPACE).fill(OPEN_TILE));
-    row.push(...Array(EXTRA_SPACE).fill(OPEN_TILE));
+    row.unshift(...Array(PADDING.left).fill(OPEN_TILE));
+    row.push(...Array(PADDING.right).fill(OPEN_TILE));
   }
 
-  for (let i = 0; i < EXTRA_SPACE; i++) {
+  for (let i = 0; i < PADDING.top; i++) {
     grid.unshift(Array(grid[0].length).fill(OPEN_TILE));
+  }
+
+  for (let i = 0; i < PADDING.bottom; i++) {
     grid.push(Array(grid[0].length).fill(OPEN_TILE));
   }
 
-  
+  // Put back everything that was painted before
+
   loadProgress();
   gridRows = grid.length;
   gridColumns = grid[0].length;
 
-  
+  // The start position is measured from the circuit file, so add the padding
   playerCar = new Car(
     selectedDriver,
-    circuit.startPosition,
+    {
+      x: circuit.startPosition.x + PADDING.left,
+      y: circuit.startPosition.y + PADDING.top,
+    },
     circuit.startingAngle,
     circuit.carSize
   );
@@ -469,18 +480,8 @@ function startCircuit(circuit) {
 
 function restartCircuit() {
   if (currentCircuit) {
-    let editedGrid = savedEditedGrid
-      ? savedEditedGrid.map(row => [...row])
-      : null;
-
-    startCircuit(currentCircuit);
-
-    if (editedGrid) {
-      grid = editedGrid;
-      gridRows = grid.length;
-      gridColumns = grid[0].length;
-      centerCircuit();
-    }
+    startCircuit(currentCircuit);   // loads your saved painting again
+    gameState = "playing";          // restart should race, not reopen the editor
   }
 }
 
@@ -490,17 +491,18 @@ function startTemplate() {
   selectPalette("yasMarina");
 
   grid = generateEmptyGrid(
-    Math.floor(width / CELL_SIZE) + EXTRA_SPACE * 2,
-    Math.floor(height / CELL_SIZE) + EXTRA_SPACE * 2
+    Math.floor(width / CELL_SIZE) + PADDING.left + PADDING.right,
+    Math.floor(height / CELL_SIZE) + PADDING.top + PADDING.bottom
   );
 
+  loadProgress();
   gridRows = grid.length;
   gridColumns = grid[0].length;
 
   circuitScale = 1;
 
-  circuitPositionX = -EXTRA_SPACE * CELL_SIZE;
-  circuitPositionY = -EXTRA_SPACE * CELL_SIZE;
+  circuitPositionX = -PADDING.left * CELL_SIZE;
+  circuitPositionY = -PADDING.top * CELL_SIZE;
 
   gameState = "editing";
 }
@@ -550,10 +552,10 @@ function displayGrid() {
 
     image(
       currentCircuit.referenceImage,
-      EXTRA_SPACE * CELL_SIZE,
-      EXTRA_SPACE * CELL_SIZE,
-      currentCircuit.data[0].length * CELL_SIZE * 0.26,
-      currentCircuit.data.length * CELL_SIZE * 0.12
+      PADDING.left * CELL_SIZE - 500,
+      PADDING.top * CELL_SIZE+200,
+      currentCircuit.data[0].length * CELL_SIZE * 1,
+      currentCircuit.data.length * CELL_SIZE*0.7
     );
 
     noTint();
@@ -582,7 +584,12 @@ function displayGrid() {
         fill("#d62938");
       }
       else if (cell === KERB_WHITE) {
-        fill("#e4dede");
+        if (currentCircuit === CIRCUITS.spa) {
+          fill("#e1c912");
+        }
+        else {
+          fill("#FFFFFF");
+        }
       }
       else if (cell === IMPASSABLE) {
         fill("black");
@@ -695,18 +702,34 @@ function handleMovement() {
   let playerGridX = Math.floor((playerCar.x + CELL_SIZE / 2) / CELL_SIZE);
   let playerGridY = Math.floor((playerCar.y + CELL_SIZE / 2) / CELL_SIZE);
 
-  if (
-    playerGridX < 0 ||
-    playerGridX >= gridColumns ||
-    playerGridY < 0 ||
-    playerGridY >= gridRows ||
-    grid[playerGridY][playerGridX] !== currentPalette.track
-  ) {
+// Apply friction depending on the surface
+if (
+  playerGridX < 0 ||
+  playerGridX >= gridColumns ||
+  playerGridY < 0 ||
+  playerGridY >= gridRows
+) {
+  playerCar.speed *= 0.85;
+}
+
+else {
+  let currentCell = grid[playerGridY][playerGridX];
+
+  // Grass: slow down drastically
+  if (currentCell === currentPalette.grass) {
+    playerCar.speed *= 0.30;
+  }
+
+  // Other surfaces that aren't the track
+  else if (currentCell !== currentPalette.track) {
     playerCar.speed *= 0.85;
   }
+
+  // Normal track
   else {
     playerCar.speed *= playerCar.driver.friction;
   }
+}
 
   playerCar.speed = constrain(
     playerCar.speed,
@@ -857,12 +880,12 @@ function paintCell() {
   }
 
   // Paint a 2 by 2 block
-  for (let row = 0; row < 2; row++) {
-    for (let column = 0; column < 2; column++) {
+  for (let row = 0; row < paintSize; row++) {
+    for (let column = 0; column < paintSize; column++) {
       let paintX = x + column;
       let paintY = y + row;
 
-      if (paintX >= 0 && paintX < gridColumns && paintY >= 0 && paintY < gridRows) {
+      if (paintX < gridColumns && paintY < gridRows) {
         grid[paintY][paintX] = paintValue;
       }
     }
@@ -1063,7 +1086,6 @@ function mousePressed() {
 
   // Menu buttons
   if (gameState === "home") {
-    savedEditedGrid = null;
 
     // Template
     if (isMouseOver(menuButtonX, menuButtonY, menuButtonWidth, menuButtonHeight)) {
@@ -1119,6 +1141,7 @@ function mousePressed() {
 
   // Circuit editing
   else if (gameState === "editing") {
+
     // Hold Space and drag to move the circuit
     if (keyIsDown(32)) {
       movingCircuit = true;
@@ -1163,6 +1186,7 @@ function mouseDragged() {
   }
 }
 
+
 function mouseReleased() {
   movingCircuit = false;
 
@@ -1182,7 +1206,6 @@ function keyPressed(event) {
 
   // Press P to save the circuit and start racing
   if ((key === "p" || key === "P") && gameState === "editing" && currentCircuit) {
-    savedEditedGrid = grid.map(row => [...row]);
     kerbPaintMode = false;
     finishPaintMode = false;
     saveProgress();
@@ -1225,9 +1248,21 @@ function keyPressed(event) {
     return false;
   }
 
+  // Press E to download a backup file of the circuit you're editing
+  if ((key === "e" || key === "E") && gameState === "editing") {
+    saveJSON(
+      { left: PADDING.left, top: PADDING.top, grid: grid },
+      "backup_" + getSaveName() + ".json"
+    );
+  }
+
   // Press F to paint the finish line
   if (key === "f" || key === "F") {
     finishPaintMode = true;
+  }
+  // Press D to paint the dark finish line
+  if (key === "d" || key === "D") {
+    selectedColor = DARK_FINISH;
   }
 
   // Press R to restart the race
@@ -1239,23 +1274,23 @@ function keyPressed(event) {
   }
 
   // Move the circuit while editing
-  if (gameState === "editing") {
-    if (keyCode === LEFT_ARROW || key === "a" || key === "A") {
-      circuitPositionX -= 20;
-    }
+  // if (gameState === "editing") {
+  //   if (keyCode === LEFT_ARROW || key === "a" || key === "A") {
+  //     circuitPositionX -= 20;
+  //   }
 
-    if (keyCode === RIGHT_ARROW || key === "d" || key === "D") {
-      circuitPositionX += 20;
-    }
+  //   if (keyCode === RIGHT_ARROW || key === "d" || key === "D") {
+  //     circuitPositionX += 20;
+  //   }
 
-    if (keyCode === UP_ARROW || key === "w" || key === "W") {
-      circuitPositionY -= 20;
-    }
+  //   if (keyCode === UP_ARROW || key === "w" || key === "W") {
+  //     circuitPositionY -= 20;
+  //   }
 
-    if (keyCode === DOWN_ARROW || key === "s" || key === "S") {
-      circuitPositionY += 20;
-    }
-  }
+  //   if (keyCode === DOWN_ARROW || key === "s" || key === "S") {
+  //     circuitPositionY += 20;
+  //   }
+  // }
 
   // Stop arrow keys from scrolling the page
   if (
@@ -1274,6 +1309,16 @@ function keyPressed(event) {
 
   if (key === "-") {
     enlargeCircuit(-0.1);
+  }
+
+  // G to switch between 2x2 and 1x1 painting
+  if ((key === "g" || key === "G") && gameState === "editing") {
+    if (paintSize === 2) {
+      paintSize = 1;
+    }
+    else {
+      paintSize = 2;
+    }
   }
 }
 
@@ -1322,15 +1367,15 @@ function getSaveName() {
 }
 
 
-
+// What this cell was before you painted on it
 function getOriginalCell(x, y) {
   if (!currentCircuit) {
     return OPEN_TILE;
   }
 
   let data = currentCircuit.data;
-  let dataX = x - EXTRA_SPACE;
-  let dataY = y - EXTRA_SPACE;
+  let dataX = x - PADDING.left;
+  let dataY = y - PADDING.top;
 
   if (dataY >= 0 && dataY < data.length && dataX >= 0 && dataX < data[dataY].length) {
     return data[dataY][dataX];
@@ -1345,7 +1390,7 @@ function saveProgress() {
     return;
   }
 
-
+  // Only remember the cells that are different from the original circuit
   let changes = [];
 
   for (let y = 0; y < gridRows; y++) {
@@ -1356,8 +1401,13 @@ function saveProgress() {
     }
   }
 
+  // The padding is saved too, so changing PADDING later can't break the save
   try {
-    localStorage.setItem(getSaveName(), JSON.stringify(changes));
+    localStorage.setItem(getSaveName(), JSON.stringify({
+      left: PADDING.left,
+      top: PADDING.top,
+      changes: changes,
+    }));
   }
   catch (error) {
     console.log("Could not save", error);
@@ -1372,14 +1422,25 @@ function loadProgress() {
     return;
   }
 
-  // Put every saved change back onto the grid
-  let changes = JSON.parse(saved);
+  let data = JSON.parse(saved);
 
+  // Older saves are a plain list, made when the padding was 1 cell
+  let savedLeft = 1;
+  let savedTop = 1;
+  let changes = data;
+
+  if (!Array.isArray(data)) {
+    savedLeft = data.left;
+    savedTop = data.top;
+    changes = data.changes;
+  }
+
+  // Move every saved cell to where it belongs with the current padding
   for (let change of changes) {
-    let x = change[0];
-    let y = change[1];
+    let x = change[0] - savedLeft + PADDING.left;
+    let y = change[1] - savedTop + PADDING.top;
 
-    if (y < grid.length && x < grid[0].length) {
+    if (y >= 0 && y < grid.length && x >= 0 && x < grid[0].length) {
       grid[y][x] = change[2];
     }
   }
