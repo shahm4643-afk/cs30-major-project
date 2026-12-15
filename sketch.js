@@ -152,7 +152,7 @@ const CIRCUITS = {
   monza: {
     file: "circuits/monza.json",
     palette: "monza",
-    startPosition: { x: 460, y: 430 },
+    startPosition: { x: 560, y: 535 },
     scale: 0.7,
     shiftY: 0,
     carSize: 2,
@@ -162,7 +162,7 @@ const CIRCUITS = {
 
   silverstone: {
     file: "circuits/silverstone.json",
-    //referenceFile: "silverstone.png",
+    referenceFile: "silverstone.png",
     palette: "silverstone",
     startPosition: { x: 0, y: 0 },
     scale: 1,
@@ -553,11 +553,12 @@ function displayGrid() {
   // Draw the reference image behind the circuit
   if (gameState === "editing" && currentCircuit && currentCircuit.referenceImage) {
     tint(255, 150);
+    imageMode(CENTER, CENTER);
 
     image(
       currentCircuit.referenceImage,
-      PADDING.left * CELL_SIZE - 500,
-      PADDING.top * CELL_SIZE+200,
+      PADDING.left * CELL_SIZE + 900,
+      PADDING.top * CELL_SIZE - 100,
       currentCircuit.data[0].length * CELL_SIZE * 1,
       currentCircuit.data.length * CELL_SIZE*0.7
     );
@@ -1276,25 +1277,6 @@ function keyPressed(event) {
   ) {
     restartCircuit();
   }
-
-  // Move the circuit while editing
-  // if (gameState === "editing") {
-  //   if (keyCode === LEFT_ARROW || key === "a" || key === "A") {
-  //     circuitPositionX -= 20;
-  //   }
-
-  //   if (keyCode === RIGHT_ARROW || key === "d" || key === "D") {
-  //     circuitPositionX += 20;
-  //   }
-
-  //   if (keyCode === UP_ARROW || key === "w" || key === "W") {
-  //     circuitPositionY -= 20;
-  //   }
-
-  //   if (keyCode === DOWN_ARROW || key === "s" || key === "S") {
-  //     circuitPositionY += 20;
-  //   }
-  // }
 
   // Stop arrow keys from scrolling the page
   if (
