@@ -64,13 +64,18 @@ const CIRCUIT_COLORS = {
   },
 
   monza: {
-    track: "#585757",
-    grass: "#34852D",
-    white: "#FFFFFF",
+    track: "#585757",//1
+    grass: "#34852D",//2
+    white: "#513422",
+
     water: "#3985A0",
-    runoff: "#D5BD8E",
-    buildings: "#A6A6A6",
+    //runoff: "#D5BD8E",
+    runoff: "#fbdc9f",
+    buildings: "#ff0000",
+
     buildingsDark: "#707070",
+    tree: "#264a27",
+    darkgreen: "#1C5517",
   },
 
   silverstone: {
@@ -147,12 +152,12 @@ const CIRCUITS = {
   monza: {
     file: "circuits/monza.json",
     palette: "monza",
-    startPosition: { x: 0, y: 0 },
-    scale: 1,
+    startPosition: { x: 460, y: 430 },
+    scale: 0.7,
     shiftY: 0,
-    carSize: 1,
+    carSize: 2,
     startingAngle: 0,
-    openInEditor: true,
+    openInEditor: false,
   },
 
   silverstone: {
