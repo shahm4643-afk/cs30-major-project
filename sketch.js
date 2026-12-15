@@ -99,7 +99,7 @@ const CIRCUIT_COLORS = {
 // startPosition is measured from the circuit's own file. The padding is added automatically.
 const CIRCUITS = {
   yasMarina: {
-    file: "yasMarina.json",
+    file: "circuits/yasMarina.json",
     palette: "yasMarina",
     startPosition: { x: 124, y: 50 },
     scale: 1.5,
@@ -110,7 +110,7 @@ const CIRCUITS = {
   },
 
   monaco: {
-    file: "monaco.json",
+    file: "circuits/monaco.json",
     palette: "monaco",
     startPosition: { x: 134, y: 512 },
     scale: 1.2,
@@ -121,7 +121,7 @@ const CIRCUITS = {
   },
 
   redBullRing: {
-    file: "redBullRing.json",
+    file: "circuits/redbullRing.json",
     palette: "redBullRing",
     startPosition: { x: 513, y: 395 },
     scale: 0.8,
@@ -132,7 +132,7 @@ const CIRCUITS = {
   },
 
   spa: {
-    file: "spaFrancorchamps.json",
+    file: "circuits/spaFrancorchamps.json",
     palette: "spa",
     startPosition: { x: 355, y: 280 },
     scale: 0.8,
@@ -145,8 +145,7 @@ const CIRCUITS = {
   // These circuits stay disabled until their JSON files are available.
 
   monza: {
-    file: "monza.json",
-    referenceFile: "monzaref.png",
+    file: "circuits/monza.json",
     palette: "monza",
     startPosition: { x: 0, y: 0 },
     scale: 1,
@@ -156,29 +155,29 @@ const CIRCUITS = {
     openInEditor: true,
   },
 
-  // silverstone: {
-  //   file: "silverstone.json",
-  //   referenceFile: "silverstone.png",
-  //   palette: "silverstone",
-  //   startPosition: { x: 0, y: 0 },
-  //   scale: 1,
-  //   shiftY: 0,
-  //   carSize: 1,
-  //   startingAngle: 0,
-  //   openInEditor: true,
-  // },
+  silverstone: {
+    file: "circuits/silverstone.json",
+    //referenceFile: "silverstone.png",
+    palette: "silverstone",
+    startPosition: { x: 0, y: 0 },
+    scale: 1,
+    shiftY: 0,
+    carSize: 1,
+    startingAngle: 0,
+    openInEditor: true,
+  },
 
-  // montreal: {
-  //   file: "montreal.json",
-  //   referenceFile: "montreal.png",
-  //   palette: "montreal",
-  //   startPosition: { x: 0, y: 0 },
-  //   scale: 1,
-  //   shiftY: 0,
-  //   carSize: 1,
-  //   startingAngle: 0,
-  //   openInEditor: true,
-  // },
+  montreal: {
+    file: "circuits/montreal.json",
+    //referenceFile: "montreal.png",
+    palette: "montreal",
+    startPosition: { x: 0, y: 0 },
+    scale: 1,
+    shiftY: 0,
+    carSize: 1,
+    startingAngle: 0,
+    openInEditor: true,
+  },
 };
 
 
@@ -369,7 +368,7 @@ async function setup() {
   }
 
   // Temporary image until the driver selection page is connected
-  temporaryCarImage = await loadImage("redbull.png");
+  temporaryCarImage = await loadImage("cars/redbull.png");
 
   // Temporary
   selectedDriver = new Driver(
