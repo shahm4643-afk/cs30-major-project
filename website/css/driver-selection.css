@@ -1,0 +1,400 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700;800&display=swap");
+
+:root {
+  --ferrari: #e8002d;
+  --mclaren: #ff8000;
+  --redbull: #2f78c4;
+  --mercedes: #00d2be;
+  --white: #f4f4f4;
+  --muted: rgba(244, 244, 244, .58);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  padding-top: 60px;
+  background: #08090c;
+  color: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* NAVIGATION */
+
+nav {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 60px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5vw;
+  background: rgba(8, 9, 12, .96);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  backdrop-filter: blur(12px);
+}
+
+.nav-logo {
+  color: var(--white);
+  text-decoration: none;
+  font: 1.5rem "Bebas Neue", sans-serif;
+  letter-spacing: .12em;
+}
+
+.nav-logo span {
+  color: var(--ferrari);
+}
+
+nav ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+}
+
+nav ul a {
+  color: var(--muted);
+  text-decoration: none;
+  text-transform: uppercase;
+  font: 600 .76rem "Barlow Condensed", sans-serif;
+  letter-spacing: .13em;
+  padding: 8px 12px;
+  border-radius: 4px;
+  transition: .2s ease;
+}
+
+nav ul a:hover {
+  color: white;
+  background: rgba(255,255,255,.07);
+}
+
+/* PAGE HEADING */
+
+main {
+  width: min(1180px, 92%);
+  margin: 0 auto;
+}
+
+.page-heading {
+  padding: 64px 0 42px;
+  text-align: center;
+}
+
+.eyebrow,
+.team-kicker {
+  color: #e8bd28;
+  font: 700 .76rem "Barlow Condensed", sans-serif;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+}
+
+.page-heading h1 {
+  margin: 8px 0 10px;
+  font: 4rem "Bebas Neue", sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.intro {
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+/* TEAM SECTIONS */
+
+.team-section {
+  --team: var(--ferrari);
+  margin: 0 0 48px;
+  padding: 25px;
+  border: 1px solid color-mix(in srgb, var(--team) 32%, transparent);
+  border-radius: 14px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--team) 12%, #111318),
+    #111318 52%
+  );
+  box-shadow: 0 16px 40px rgba(0,0,0,.22);
+}
+
+.team-section.ferrari {
+  --team: var(--ferrari);
+}
+
+.team-section.mclaren {
+  --team: var(--mclaren);
+}
+
+.team-section.redbull {
+  --team: var(--redbull);
+}
+
+.team-section.mercedes {
+  --team: var(--mercedes);
+}
+
+.team-heading {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 20px;
+}
+
+.team-heading > div {
+  min-width: max-content;
+}
+
+.team-heading h2 {
+  color: white;
+  font: 2.35rem "Bebas Neue", sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.team-kicker {
+  color: var(--team);
+  font-size: .65rem;
+}
+
+.team-line {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--team));
+}
+
+.team-line:last-child {
+  transform: rotate(180deg);
+}
+
+/* DRIVER CARDS */
+
+.driver-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.driver-card {
+  min-width: 0;
+  min-height: 174px;
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 10px;
+  background: linear-gradient(
+    120deg,
+    rgba(255,255,255,.075),
+    rgba(10,11,14,.8)
+  );
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+.driver-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--team);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--team) 18%, transparent);
+}
+
+.driver-photo {
+  width: 118px;
+  height: 144px;
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 6px;
+  background: #24262b;
+}
+
+.driver-info {
+  min-width: 0;
+}
+
+.driver-number {
+  color: var(--team);
+  font: 1rem "Bebas Neue", sans-serif;
+  letter-spacing: .12em;
+}
+
+.driver-info h3 {
+  margin: 1px 0 3px;
+  color: white;
+  font: 1.65rem "Bebas Neue", sans-serif;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.nationality {
+  color: var(--muted);
+  font-size: .72rem;
+  margin-bottom: 13px;
+}
+
+/* DRIVER STATISTICS */
+
+.stats {
+  display: flex;
+  gap: 18px;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stats strong {
+  color: white;
+  font: 1.35rem "Barlow Condensed", sans-serif;
+}
+
+.stats span {
+  color: var(--muted);
+  font: 600 .58rem "Barlow Condensed", sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* TRY DRIVER BUTTON */
+
+.try-button {
+  align-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  padding: 10px 13px;
+  border: 1px solid var(--team);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--team) 16%, transparent);
+  color: white;
+  text-decoration: none;
+  text-transform: uppercase;
+  font: 700 .72rem "Barlow Condensed", sans-serif;
+  letter-spacing: .13em;
+  transition: .2s ease;
+}
+
+.try-button span {
+  font-size: 1rem;
+}
+
+.try-button:hover {
+  background: var(--team);
+  color: #08090c;
+}
+
+/* FOOTER */
+
+footer {
+  margin-top: 65px;
+  padding: 28px 5vw;
+  text-align: center;
+  background: #000;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+
+footer span {
+  color: var(--ferrari);
+  font: 1.2rem "Bebas Neue", sans-serif;
+  letter-spacing: .18em;
+}
+
+footer p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+/* TABLET */
+
+@media (max-width: 950px) {
+  .driver-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 620px) {
+  nav {
+    padding: 0 4%;
+  }
+
+  nav ul {
+    gap: 0;
+  }
+
+  nav ul a {
+    padding: 8px 6px;
+    font-size: .65rem;
+  }
+
+  .page-heading {
+    padding: 48px 0 30px;
+  }
+
+  .page-heading h1 {
+    font-size: 3rem;
+  }
+
+  .team-section {
+    padding: 16px;
+  }
+
+  .team-heading h2 {
+    font-size: 1.9rem;
+  }
+
+  .driver-card {
+    grid-template-columns: 88px minmax(0,1fr);
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .driver-photo {
+    width: 88px;
+    height: 120px;
+  }
+
+  .driver-info h3 {
+    font-size: 1.35rem;
+  }
+
+  .stats {
+    gap: 12px;
+  }
+
+  .try-button {
+    grid-column: 2;
+    justify-self: start;
+    align-self: auto;
+  }
+}
+
+@media (max-width: 390px) {
+  nav ul li:nth-child(2),
+  nav ul li:nth-child(3) {
+    display: none;
+  }
+
+  .driver-info h3 {
+    font-size: 1.18rem;
+  }
+
+  .nationality {
+    font-size: .65rem;
+  }
+}

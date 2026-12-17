@@ -17,7 +17,7 @@ const DARK_FINISH = 3;
 const KERB_RED = 4;
 const KERB_WHITE = 5;
 
-// Empty cells added around every circuit (change these numbers for more room)
+// Empty cells added around every circuit 
 const PADDING = { left: 100, top: 100, right: 1, bottom: 1 };
 
 
@@ -79,13 +79,17 @@ const CIRCUIT_COLORS = {
   },
 
   silverstone: {
-    track: "#585757",
-    grass: "#477A45",
-    white: "#FFFFFF",
-    water: "#438A9A",
-    runoff: "#B9B9B9",
+    track: "#585757", //1
+    grass: "#477A45", //2
+    f1grass: "#2d502c", //3
+    lightgrass: "#6bad69",
+
+    lightrunoff: "#fadfb9",
+    runoff: "#d5b384",
+    darkrunoff: "#c8ab82",
+
     buildings: "#A6A6A6",
-    buildingsDark: "#707070",
+    buildingsDark: "#000000",
   },
 
   montreal: {
@@ -162,14 +166,13 @@ const CIRCUITS = {
 
   silverstone: {
     file: "circuits/silverstone.json",
-    referenceFile: "silverstone.png",
     palette: "silverstone",
-    startPosition: { x: 0, y: 0 },
-    scale: 1,
+    startPosition: { x: 235, y: 140 },
+    scale: 0.75,
     shiftY: 0,
     carSize: 1,
     startingAngle: 0,
-    openInEditor: true,
+    openInEditor: false,
   },
 
   montreal: {
