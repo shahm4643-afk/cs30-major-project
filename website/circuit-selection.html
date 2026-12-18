@@ -270,50 +270,78 @@
     </main>
 
 
-    <script>
-        // Read the selected driver from the previous page.
-        const params = new URLSearchParams(window.location.search);
-        const driverKey = params.get("driver");
+<script>
 
-        const driverNames = {
-            norris: "Lando Norris",
-            landoNorris: "Lando Norris",
-            piastri: "Oscar Piastri",
-            oscarPiastri: "Oscar Piastri",
-            leclerc: "Charles Leclerc",
-            charlesLeclerc: "Charles Leclerc",
-            hamilton: "Lewis Hamilton",
-            lewisHamilton: "Lewis Hamilton",
-            verstappen: "Max Verstappen",
-            maxVerstappen: "Max Verstappen",
-            hadjar: "Isack Hadjar",
-            isackHadjar: "Isack Hadjar",
-            russell: "George Russell",
-            georgeRussel: "George Russell",
-            antonelli: "Kimi Antonelli",
-            kimiAntonelli: "Kimi Antonelli"
-        };
+    // Read the selected driver from the previous page.
+    const params = new URLSearchParams(window.location.search);
 
-        const selectedDriver =
-            driverNames[driverKey] || "Choose your driver";
+    const driverKey = params.get("driver");
 
-        document.getElementById("selected-driver").textContent =
-            selectedDriver;
+    // Driver names for the selected-driver display.
+    const driverNames = {
 
-        // Keep the selected driver when moving to the simulator.
-        document.querySelectorAll("[data-circuit]").forEach(button => {
-            const circuit = button.dataset.circuit;
-            const url = new URL(button.href);
+        norris: "Lando Norris",
+        landoNorris: "Lando Norris",
 
-            url.searchParams.set("circuit", circuit);
+        piastri: "Oscar Piastri",
+        oscarPiastri: "Oscar Piastri",
 
-            if (driverKey) {
-                url.searchParams.set("driver", driverKey);
-            }
+        leclerc: "Charles Leclerc",
+        charlesLeclerc: "Charles Leclerc",
 
-            button.href = url.toString();
-        });
-    </script>
+        hamilton: "Lewis Hamilton",
+        lewisHamilton: "Lewis Hamilton",
+
+        verstappen: "Max Verstappen",
+        maxVerstappen: "Max Verstappen",
+
+        hadjar: "Isack Hadjar",
+        isackHadjar: "Isack Hadjar",
+
+        russell: "George Russell",
+        georgeRussel: "George Russell",
+
+        antonelli: "Kimi Antonelli",
+        kimiAntonelli: "Kimi Antonelli"
+
+    };
+
+    // Display the selected driver.
+    const selectedDriver =
+        driverNames[driverKey] || "Choose your driver";
+
+    document.getElementById("selected-driver").textContent =
+        selectedDriver;
+
+
+    // Update every circuit button.
+    document.querySelectorAll("[data-circuit]").forEach(button => {
+
+        const circuit = button.dataset.circuit;
+
+        if (driverKey) {
+
+            // A driver was selected on a team page.
+            // Send both selections directly to the game.
+            button.href =
+                "../game.html?circuit=" +
+                encodeURIComponent(circuit) +
+                "&driver=" +
+                encodeURIComponent(driverKey);
+
+        } else {
+
+            // No driver was selected.
+            // Choose a circuit first, then choose a driver.
+            button.href =
+                "driver-selection.html?circuit=" +
+                encodeURIComponent(circuit);
+
+        }
+
+    });
+
+</script>
 
 </body>
 </html>

@@ -109,14 +109,13 @@ const CIRCUIT_COLORS = {
 const CIRCUITS = {
   yasMarina: {
     file: "circuits/yasMarina.json",
-    referenceFile: "yas.png",
     palette: "yasMarina",
-    startPosition: { x: 124, y: 50 },
-    scale: 1.5,
+    startPosition: { x: 180, y: 70 },
+    scale: 0.57,
     shiftY: 0,
-    carSize: 1,
-    startingAngle: 0,
-    openInEditor: true,
+    carSize: 2,
+    startingAngle: -90,
+    openInEditor: false,
   },
 
   monaco: {
@@ -152,8 +151,6 @@ const CIRCUITS = {
     openInEditor: false,
   },
 
-  // These circuits stay disabled until their JSON files are available.
-
   monza: {
     file: "circuits/monza.json",
     palette: "monza",
@@ -174,17 +171,6 @@ const CIRCUITS = {
     carSize: 1,
     startingAngle: 0,
     openInEditor: false,
-  },
-
-  montreal: {
-    file: "circuits/montreal.json",
-    palette: "montreal",
-    startPosition: { x: 0, y: 0 },
-    scale: 1,
-    shiftY: 0,
-    carSize: 1,
-    startingAngle: 0,
-    openInEditor: true,
   },
 };
 
@@ -317,7 +303,16 @@ let currentCircuit;
 let playerCar;
 let selectedDriver;
 let temporaryCarImage;
+let ferrariCarImage;
+let embeddedGame = false;
 
+function assetPath(path) {
+    if (window.location.pathname.includes("/website/")) {
+        return "../" + path;
+    }
+
+    return path;
+}
 
 // BUTTON SIZES AND POSITIONS
 let menuButtonWidth = 250;
@@ -358,7 +353,24 @@ let lastMouseY = 0;
 
 // SETUP
 async function setup() {
-  createCanvas(windowWidth, windowHeight);
+
+  const gameContainer = document.getElementById("game-container");
+
+  embeddedGame = Boolean(gameContainer);
+
+  const canvasHeight = embeddedGame
+    ? Math.max(600, Math.floor(windowHeight * 0.78))
+    : windowHeight;
+
+  const canvas = createCanvas(
+    embeddedGame ? Math.min(windowWidth * 0.88, 1320) : windowWidth,
+    canvasHeight
+  );
+
+  if (embeddedGame) {
+    canvas.parent("game-container");
+  }
+
   textAlign(CENTER, CENTER);
 
   gridRows = Math.floor(height / CELL_SIZE);
@@ -367,29 +379,98 @@ async function setup() {
 
   // Load each circuit and its reference image, if it has one
   for (let name in CIRCUITS) {
-    CIRCUITS[name].id = name;
-    CIRCUITS[name].data = await loadJSON(CIRCUITS[name].file);
+    CIRCUITS[name].data = await loadJSON(
+        assetPath(CIRCUITS[name].file)
+    );
 
     if (CIRCUITS[name].referenceFile) {
-      CIRCUITS[name].referenceImage = await loadImage(CIRCUITS[name].referenceFile);
+        CIRCUITS[name].referenceImage = await loadImage(
+            assetPath(CIRCUITS[name].referenceFile)
+        );
     }
   }
 
-  // Temporary image until the driver selection page is connected
-  temporaryCarImage = await loadImage("cars/redbull.png");
+// Read the selected driver and circuit from the website URL.
+const params = new URLSearchParams(window.location.search);
 
-  // Temporary
-  selectedDriver = new Driver(
-    "Default Driver",
-    "Default Team",
-    temporaryCarImage,
-    0.2,
-    10,
-    0.98,
-    0.067
-  );
+const requestedDriver = params.get("driver");
+const requestedCircuit = params.get("circuit");
 
-  updateButtonPositions();
+
+// Convert short driver IDs into the actual DRIVERS object keys.
+const driverKeys = {
+
+    norris: "landoNorris",
+    piastri: "oscarPiastri",
+
+    leclerc: "charlesLeclerc",
+    hamilton: "lewisHamilton",
+
+    verstappen: "maxVerstappen",
+    hadjar: "isackHadjar",
+
+    russell: "georgeRussel",
+    antonelli: "kimiAntonelli"
+
+};
+
+
+// Find the selected driver's information.
+const driverData = DRIVERS[
+    driverKeys[requestedDriver] || requestedDriver
+];
+
+
+// If no valid driver was selected, return to driver selection.
+if (!driverData) {
+
+    window.location.href =
+        "website/driver-selection.html" +
+        (requestedCircuit
+            ? "?circuit=" + encodeURIComponent(requestedCircuit)
+            : "");
+
+    return;
+
+}
+
+
+// Load the actual selected driver's image.
+const driverImage = await loadImage(
+    assetPath(driverData.image)
+);
+
+
+// Create the selected driver.
+selectedDriver = new Driver(
+    driverData.name,
+    driverData.team,
+    driverImage,
+    driverData.acceleration,
+    driverData.maxSpeed,
+    driverData.friction,
+    driverData.turnSpeed
+);
+
+
+// Update button positions.
+updateButtonPositions();
+
+
+// Make sure a valid circuit was selected.
+if (!requestedCircuit || !CIRCUITS[requestedCircuit]) {
+
+    window.location.href =
+        "website/circuit-selection.html?driver=" +
+        encodeURIComponent(requestedDriver);
+
+    return;
+
+}
+
+
+// Automatically start the selected circuit.
+startCircuit(CIRCUITS[requestedCircuit]);
 }
 
 
@@ -1049,9 +1130,19 @@ function centerCircuit() {
 
 
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
-  updateButtonPositions();
-  centerCircuit();
+
+    const canvasWidth = embeddedGame
+        ? Math.min(windowWidth * 0.88, 1320)
+        : windowWidth;
+
+    const canvasHeight = embeddedGame
+        ? Math.max(600, Math.floor(windowHeight * 0.78))
+        : windowHeight;
+
+    resizeCanvas(canvasWidth, canvasHeight);
+
+    updateButtonPositions();
+    centerCircuit();
 }
 
 
@@ -1074,14 +1165,15 @@ function showCoordinates() {
 // MOUSE AND KEYBOARD INPUTS
 function mousePressed() {
 
-  // Home button
-  if (
+if (
     gameState !== "home" &&
     isMouseOver(homeButtonX, homeButtonY, homeButtonWidth, homeButtonHeight)
-  ) {
-    gameState = "home";
+) {
+    // Return to the main F1 website.
+    window.location.href = "website/index.html";
+
     return;
-  }
+}
 
   // Restart button
   if (

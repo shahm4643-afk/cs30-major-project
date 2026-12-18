@@ -989,3 +989,52 @@ footer {
   color: rgb(236, 221, 12);
   opacity: 0.8;
 }
+
+/* TRY DRIVER BUTTONS */
+
+.try-driver-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    margin-top: 22px;
+    padding: 12px 22px;
+
+    color: white;
+    text-decoration: none;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+
+    transition: 0.25s ease;
+}
+
+/* Ferrari */
+.ferrari-page .try-driver-link:hover {
+    background: #e8002d;
+    border-color: #e8002d;
+}
+
+/* McLaren */
+.mclaren-page .try-driver-link:hover {
+    background: #ff8000;
+    border-color: #ff8000;
+}
+
+/* Red Bull */
+.redbull-page .try-driver-link:hover {
+    background: #3671c6;
+    border-color: #3671c6;
+}
+
+/* Mercedes */
+.mercedes-page .try-driver-link:hover {
+    background: #00d2be;
+    border-color: #00d2be;
+    color: #061a18;
+}
