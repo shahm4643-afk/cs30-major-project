@@ -1,0 +1,503 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --red: #e10600;
+    --background: #090b10;
+    --card: #141821;
+    --muted: #a0a5b0;
+    --white: #f5f5f5;
+}
+
+body {
+    background: var(--background);
+    color: var(--white);
+    font-family: "Barlow Condensed", sans-serif;
+    min-height: 100vh;
+}
+
+
+/* NAVIGATION */
+
+.topbar {
+    min-height: 76px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #252a34;
+    background: #0c0f15;
+}
+
+.logo {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 32px;
+    color: white;
+    text-decoration: none;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--red);
+    margin-left: 7px;
+    font-size: 21px;
+}
+
+.topbar nav {
+    display: flex;
+    gap: 34px;
+}
+
+.topbar nav a {
+    text-decoration: none;
+    color: #b9bdc7;
+    font-size: 19px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.topbar nav a:hover,
+.topbar nav a.active {
+    color: white;
+}
+
+.topbar nav a.active {
+    border-bottom: 3px solid var(--red);
+    padding-bottom: 8px;
+}
+
+
+/* MAIN LAYOUT */
+
+.page-container {
+    width: min(1320px, 88%);
+    margin: auto;
+}
+
+.intro {
+    text-align: center;
+    padding: 85px 0 65px;
+}
+
+.eyebrow {
+    color: var(--red);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.intro h1 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: clamp(48px, 7vw, 82px);
+    line-height: 1;
+    letter-spacing: 2px;
+}
+
+.intro h1 span {
+    color: var(--red);
+}
+
+.intro-text {
+    color: var(--muted);
+    max-width: 650px;
+    margin: 20px auto 25px;
+    font-size: 21px;
+    line-height: 1.5;
+}
+
+.driver-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 20px;
+    border: 1px solid #303642;
+    background: #121720;
+    border-radius: 5px;
+    color: #aeb4c0;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.driver-status strong {
+    color: white;
+    font-size: 18px;
+}
+
+.status-dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    background: #35c979;
+    box-shadow: 0 0 10px #35c979;
+}
+
+
+/* SECTION HEADING */
+
+.circuits-section {
+    padding-bottom: 80px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #303642;
+    padding-bottom: 18px;
+}
+
+.section-heading .eyebrow {
+    margin-bottom: 3px;
+}
+
+.section-heading h2 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 42px;
+    letter-spacing: 1px;
+}
+
+.circuit-count {
+    color: var(--muted);
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+
+/* CIRCUIT GRID */
+
+.circuit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.circuit-card {
+    background: var(--card);
+    border: 1px solid #282e3a;
+    border-radius: 7px;
+    overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s;
+}
+
+.circuit-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--red);
+}
+
+
+/* TRACK VISUAL */
+
+.track-visual {
+    height: 190px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 75% 20%, #343b47, transparent 45%),
+        linear-gradient(135deg, #202a2c, #10151d);
+}
+
+.track-visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0,0,0,0.45), transparent);
+}
+
+.track-number {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 48px;
+    color: rgba(255,255,255,0.18);
+    z-index: 2;
+}
+
+.track-location {
+    position: absolute;
+    bottom: 13px;
+    right: 15px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #e0e3e8;
+    z-index: 2;
+}
+
+.track-outline {
+    position: relative;
+    width: 125px;
+    height: 75px;
+    border: 5px solid #e7e9ec;
+    border-radius: 45% 25% 40% 20%;
+    transform: rotate(-15deg);
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.25));
+}
+
+.track-outline::after {
+    content: "";
+    position: absolute;
+    width: 25px;
+    height: 20px;
+    border: 4px solid #e7e9ec;
+    border-radius: 50%;
+    right: -15px;
+    top: -14px;
+}
+
+.outline-yas {
+    border-radius: 35% 15% 45% 20%;
+    transform: rotate(15deg);
+}
+
+.outline-monaco {
+    border-radius: 20% 50% 20% 45%;
+    transform: rotate(35deg);
+}
+
+.outline-redbull {
+    width: 110px;
+    height: 85px;
+    border-radius: 45% 45% 25% 25%;
+    transform: rotate(-35deg);
+}
+
+.outline-spa {
+    width: 145px;
+    height: 65px;
+    border-radius: 50% 15% 40% 20%;
+    transform: rotate(-20deg);
+}
+
+.outline-monza {
+    width: 125px;
+    height: 80px;
+    border-radius: 50%;
+    transform: rotate(5deg);
+}
+
+.outline-silverstone {
+    width: 125px;
+    height: 80px;
+    border-radius: 30% 45% 20% 45%;
+    transform: rotate(-15deg);
+}
+
+
+/* CIRCUIT COLOUR THEMES */
+
+.yas {
+    background: linear-gradient(135deg, #182c43, #183b55, #111722);
+}
+
+.monaco {
+    background: linear-gradient(135deg, #293b4b, #315d70, #111722);
+}
+
+.redbull {
+    background: linear-gradient(135deg, #182d51, #244a78, #111722);
+}
+
+.spa {
+    background: linear-gradient(135deg, #183c31, #2d5b43, #111722);
+}
+
+.monza {
+    background: linear-gradient(135deg, #173a29, #356b39, #111722);
+}
+
+.silverstone {
+    background: linear-gradient(135deg, #263c50, #3c5d70, #111722);
+}
+
+
+/* CARD CONTENT */
+
+.card-content {
+    padding: 22px;
+}
+
+.country {
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.card-content h3 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 31px;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    min-height: 36px;
+}
+
+.description {
+    color: #aeb4c0;
+    font-size: 17px;
+    line-height: 1.45;
+    min-height: 98px;
+    margin: 13px 0 20px;
+}
+
+
+/* CIRCUIT STATS */
+
+.track-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #303642;
+    border-bottom: 1px solid #303642;
+    padding: 15px 0;
+    margin-bottom: 20px;
+}
+
+.track-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-right: 1px solid #303642;
+    padding-left: 12px;
+}
+
+.track-stats div:first-child {
+    padding-left: 0;
+}
+
+.track-stats div:last-child {
+    border: none;
+}
+
+.track-stats strong {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 25px;
+    color: white;
+}
+
+.track-stats span {
+    font-size: 11px;
+    color: #9299a7;
+    letter-spacing: 1px;
+}
+
+
+/* SELECT BUTTON */
+
+.select-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--red);
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    border-radius: 3px;
+    transition: background 0.2s;
+}
+
+.select-button:hover {
+    background: #b90000;
+}
+
+.select-button span {
+    font-size: 24px;
+}
+
+.editor-note {
+    color: #e6b85c;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.editor-card {
+    border-color: #46402d;
+}
+
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 30px 0 40px;
+    border-top: 1px solid #282e3a;
+}
+
+footer p {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+}
+
+footer span {
+    display: block;
+    margin-top: 5px;
+    color: #7e8795;
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1050px) {
+    .circuit-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .topbar {
+        padding: 18px 6%;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .topbar nav {
+        gap: 17px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .topbar nav a {
+        font-size: 17px;
+    }
+
+    .page-container {
+        width: 90%;
+    }
+
+    .intro {
+        padding: 60px 0 45px;
+    }
+
+    .intro-text {
+        font-size: 18px;
+    }
+
+    .section-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .circuit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .description {
+        min-height: auto;
+    }
+}

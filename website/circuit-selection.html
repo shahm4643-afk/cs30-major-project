@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Select Your Circuit | F1 Racing</title>
+
+    <link rel="stylesheet" href="css/circuit-selection.css">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <a href="index.html" class="logo">F1<span>RACING</span></a>
+
+        <nav>
+            <a href="index.html">HOME</a>
+            <a href="mercedes.html">MERCEDES</a>
+            <a href="mclaren.html">MCLAREN</a>
+            <a href="ferrari.html">FERRARI</a>
+            <a href="redbull.html">RED BULL</a>
+            <a href="driver-selection.html">DRIVERS</a>
+            <a href="circuit-selection.html" class="active">GAME</a>
+        </nav>
+    </header>
+
+    <main class="page-container">
+
+        <section class="intro">
+            <p class="eyebrow">F1 RACING SIMULATOR / 2026</p>
+
+            <h1>SELECT YOUR <span>CIRCUIT</span></h1>
+
+            <p class="intro-text">
+                Choose your battleground. From the tight streets of Monaco
+                to the legendary high-speed corners of Spa, every circuit
+                brings a different challenge.
+            </p>
+
+            <div class="driver-status">
+                <span class="status-dot"></span>
+                SELECTED DRIVER:
+                <strong id="selected-driver">Choose your driver</strong>
+            </div>
+        </section>
+
+
+        <section class="circuits-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">CHOOSE YOUR TRACK</p>
+                    <h2>THE CIRCUITS</h2>
+                </div>
+
+                <p class="circuit-count">06 TRACKS AVAILABLE</p>
+            </div>
+
+
+            <div class="circuit-grid">
+
+                <!-- YAS MARINA -->
+                <article class="circuit-card">
+                    <div class="track-visual yas">
+                        <span class="track-number">01</span>
+                        <span class="track-location">ABU DHABI</span>
+                        <div class="track-outline outline-yas"></div>
+                    </div>
+
+                    <div class="card-content">
+                        <p class="country">UNITED ARAB EMIRATES</p>
+                        <h3>YAS MARINA</h3>
+
+                        <p class="description">
+                            A spectacular twilight circuit known for its
+                            dramatic hotel, long straights and technical
+                            corners. A challenging season finale venue.
+                        </p>
+
+                        <div class="track-stats">
+                            <div><strong>5.281</strong><span>KM</span></div>
+                            <div><strong>16</strong><span>CORNERS</span></div>
+                            <div><strong>2009</strong><span>DEBUT</span></div>
+                        </div>
+
+                        <a href="../game.html?circuit=yasMarina"
+                           class="select-button"
+                           data-circuit="yasMarina">
+                            SELECT CIRCUIT <span>→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- MONACO -->
+                <article class="circuit-card">
+                    <div class="track-visual monaco">
+                        <span class="track-number">02</span>
+                        <span class="track-location">MONTE CARLO</span>
+                        <div class="track-outline outline-monaco"></div>
+                    </div>
+
+                    <div class="card-content">
+                        <p class="country">MONACO</p>
+                        <h3>MONACO</h3>
+
+                        <p class="description">
+                            The famous street circuit where precision is
+                            everything. Narrow roads, barriers close to the
+                            racing line and very little room for mistakes.
+                        </p>
+
+                        <div class="track-stats">
+                            <div><strong>3.337</strong><span>KM</span></div>
+                            <div><strong>19</strong><span>CORNERS</span></div>
+                            <div><strong>1929</strong><span>FIRST RACE</span></div>
+                        </div>
+
+                        <a href="../game.html?circuit=monaco"
+                           class="select-button"
+                           data-circuit="monaco">
+                            SELECT CIRCUIT <span>→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- RED BULL RING -->
+                <article class="circuit-card">
+                    <div class="track-visual redbull">
+                        <span class="track-number">03</span>
+                        <span class="track-location">SPIELBERG</span>
+                        <div class="track-outline outline-redbull"></div>
+                    </div>
+
+                    <div class="card-content">
+                        <p class="country">AUSTRIA</p>
+                        <h3>RED BULL RING</h3>
+
+                        <p class="description">
+                            A short but demanding circuit surrounded by
+                            mountains. Its long straights and heavy braking
+                            zones create excellent overtaking opportunities.
+                        </p>
+
+                        <div class="track-stats">
+                            <div><strong>4.318</strong><span>KM</span></div>
+                            <div><strong>10</strong><span>CORNERS</span></div>
+                            <div><strong>1970</strong><span>FIRST RACE</span></div>
+                        </div>
+
+                        <a href="../game.html?circuit=redBullRing"
+                           class="select-button"
+                           data-circuit="redBullRing">
+                            SELECT CIRCUIT <span>→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- SPA -->
+                <article class="circuit-card">
+                    <div class="track-visual spa">
+                        <span class="track-number">04</span>
+                        <span class="track-location">ARDENNES</span>
+                        <div class="track-outline outline-spa"></div>
+                    </div>
+
+                    <div class="card-content">
+                        <p class="country">BELGIUM</p>
+                        <h3>SPA-FRANCORCHAMPS</h3>
+
+                        <p class="description">
+                            One of the most iconic circuits in motorsport.
+                            Famous for Eau Rouge and Raidillon, Spa tests
+                            driver confidence through fast flowing corners.
+                        </p>
+
+                        <div class="track-stats">
+                            <div><strong>7.004</strong><span>KM</span></div>
+                            <div><strong>19</strong><span>CORNERS</span></div>
+                            <div><strong>1925</strong><span>FIRST RACE</span></div>
+                        </div>
+
+                        <a href="../game.html?circuit=spa"
+                           class="select-button"
+                           data-circuit="spa">
+                            SELECT CIRCUIT <span>→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- MONZA -->
+                <article class="circuit-card">
+                    <div class="track-visual monza">
+                        <span class="track-number">05</span>
+                        <span class="track-location">MONZA</span>
+                        <div class="track-outline outline-monza"></div>
+                    </div>
+
+                    <div class="card-content">
+                        <p class="country">ITALY</p>
+                        <h3>MONZA</h3>
+
+                        <p class="description">
+                            Known as the Temple of Speed, Monza features
+                            long straights, heavy braking zones and historic
+                            corners surrounded by passionate fans.
+                        </p>
+
+                        <div class="track-stats">
+                            <div><strong>5.793</strong><span>KM</span></div>
+                            <div><strong>11</strong><span>CORNERS</span></div>
+                            <div><strong>1922</strong><span>FIRST RACE</span></div>
+                        </div>
+
+                        <a href="../game.html?circuit=monza"
+                           class="select-button"
+                           data-circuit="monza">
+                            SELECT CIRCUIT <span>→</span>
+                        </a>
+                    </div>
+                </article>
+
+
+                <!-- SILVERSTONE -->
+                <article class="circuit-card editor-card">
+                    <div class="track-visual silverstone">
+                        <span class="track-number">06</span>
+                        <span class="track-location">NORTHAMPTONSHIRE</span>
+                        <div class="track-outline outline-silverstone"></div>
+                    </div>
+
+                    <div class="card-content">
+                        <p class="country">UNITED KINGDOM</p>
+                        <h3>SILVERSTONE</h3>
+
+                        <p class="description">
+                            The home of the British Grand Prix. Silverstone
+                            is famous for fast corners such as Maggotts,
+                            Becketts and the legendary Copse.
+                        </p>
+
+                        <div class="track-stats">
+                            <div><strong>5.891</strong><span>KM</span></div>
+                            <div><strong>18</strong><span>CORNERS</span></div>
+                            <div><strong>1950</strong><span>FIRST RACE</span></div>
+                        </div>
+
+                        <a href="../game.html?circuit=silverstone"
+                           class="select-button"
+                           data-circuit="silverstone">
+                            OPEN CIRCUIT <span>→</span>
+                        </a>
+
+                    </div>
+                </article>
+
+
+
+        <footer>
+            <p>F1 RACING SIMULATOR</p>
+            <span>CHOOSE YOUR TRACK. SET YOUR PACE. RACE.</span>
+        </footer>
+
+    </main>
+
+
+    <script>
+        // Read the selected driver from the previous page.
+        const params = new URLSearchParams(window.location.search);
+        const driverKey = params.get("driver");
+
+        const driverNames = {
+            norris: "Lando Norris",
+            landoNorris: "Lando Norris",
+            piastri: "Oscar Piastri",
+            oscarPiastri: "Oscar Piastri",
+            leclerc: "Charles Leclerc",
+            charlesLeclerc: "Charles Leclerc",
+            hamilton: "Lewis Hamilton",
+            lewisHamilton: "Lewis Hamilton",
+            verstappen: "Max Verstappen",
+            maxVerstappen: "Max Verstappen",
+            hadjar: "Isack Hadjar",
+            isackHadjar: "Isack Hadjar",
+            russell: "George Russell",
+            georgeRussel: "George Russell",
+            antonelli: "Kimi Antonelli",
+            kimiAntonelli: "Kimi Antonelli"
+        };
+
+        const selectedDriver =
+            driverNames[driverKey] || "Choose your driver";
+
+        document.getElementById("selected-driver").textContent =
+            selectedDriver;
+
+        // Keep the selected driver when moving to the simulator.
+        document.querySelectorAll("[data-circuit]").forEach(button => {
+            const circuit = button.dataset.circuit;
+            const url = new URL(button.href);
+
+            url.searchParams.set("circuit", circuit);
+
+            if (driverKey) {
+                url.searchParams.set("driver", driverKey);
+            }
+
+            button.href = url.toString();
+        });
+    </script>
+
+</body>
+</html>

@@ -25,10 +25,10 @@ const PADDING = { left: 100, top: 100, right: 1, bottom: 1 };
 const CIRCUIT_COLORS = {
   yasMarina: {
     track: "#585757",
-    grass: "#477A45",
+    grass: "#2d822a",
     white: "#FFFFFF",
     water: "#25BFE0",
-    runoff: "#0B8F84",
+    runoff: "#3db9ae",
     buildings: "#A6A6A6",
     buildingsDark: "#707070",
   },
@@ -109,13 +109,14 @@ const CIRCUIT_COLORS = {
 const CIRCUITS = {
   yasMarina: {
     file: "circuits/yasMarina.json",
+    referenceFile: "yas.png",
     palette: "yasMarina",
     startPosition: { x: 124, y: 50 },
     scale: 1.5,
     shiftY: 0,
     carSize: 1,
     startingAngle: 0,
-    openInEditor: false,
+    openInEditor: true,
   },
 
   monaco: {
@@ -177,7 +178,6 @@ const CIRCUITS = {
 
   montreal: {
     file: "circuits/montreal.json",
-    //referenceFile: "montreal.png",
     palette: "montreal",
     startPosition: { x: 0, y: 0 },
     scale: 1,
