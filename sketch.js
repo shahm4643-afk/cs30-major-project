@@ -348,10 +348,19 @@ let lastMouseY = 0;
 
 
 // SETUP
+function stopArrowKeyScroll(event) {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+    event.preventDefault();
+  }
+}
+
 async function setup() {
   const gameContainer = document.getElementById("game-container");
 
   embeddedGame = Boolean(gameContainer);
+
+  // Stop the browser page from scrolling while driving with the arrow keys.
+  window.addEventListener("keydown", stopArrowKeyScroll, { capture: true });
 
   const canvasHeight = embeddedGame
     ? Math.max(600, Math.floor(windowHeight * 0.78))
@@ -385,7 +394,7 @@ async function setup() {
     hamilton: "lewisHamilton",
     verstappen: "maxVerstappen",
     hadjar: "isackHadjar",
-    russell: "georgeRusselll",
+    russell: "georgeRussell",
     antonelli: "kimiAntonelli",
   };
 
@@ -714,23 +723,9 @@ function displayGrid() {
     if (playerCar.driver.image) {
       imageMode(CENTER);
 
-      const carImage = playerCar.driver.image;
-      const carBoxSize = CELL_SIZE * 4 * playerCar.carSize;
-      const imageAspect = carImage.height > 0
-        ? carImage.width / carImage.height
-        : 1;
-
-      let imageWidth = carBoxSize;
-      let imageHeight = carBoxSize;
-
-      if (imageAspect > 1) {
-        imageHeight = carBoxSize / imageAspect;
-      }
-      else {
-        imageWidth = carBoxSize * imageAspect;
-      }
-
-      image(carImage, 0, 0, imageWidth, imageHeight);
+      // Keep the same square display size as the original Red Bull car.
+      const carSize = CELL_SIZE * 4 * playerCar.carSize;
+      image(playerCar.driver.image, 0, 0, carSize, carSize);
     }
 
     pop();
@@ -1345,12 +1340,19 @@ function keyPressed(event) {
     return false;
   }
 
-  // Press E to download a backup file of the circuit you're editing
+  // Press E to export the clean circuit JSON without editor padding.
   if ((key === "e" || key === "E") && gameState === "editing") {
-    saveJSON(
-      { left: PADDING.left, top: PADDING.top, grid: grid },
-      "backup_" + getSaveName() + ".json"
-    );
+    saveProgress();
+
+    const cleanGrid = grid
+      .slice(PADDING.top, grid.length - PADDING.bottom)
+      .map(row => row.slice(PADDING.left, row.length - PADDING.right));
+
+    const fileName = currentCircuit
+      ? currentCircuit.file.split("/").pop()
+      : "newCircuit.json";
+
+    saveJSON(cleanGrid, fileName);
   }
 
   // Press F to paint the finish line
@@ -1377,6 +1379,7 @@ function keyPressed(event) {
     keyCode === UP_ARROW ||
     keyCode === DOWN_ARROW
   ) {
+    event.preventDefault();
     return false;
   }
 
@@ -1438,7 +1441,8 @@ function getSaveName() {
   }
 
   if (currentCircuit) {
-    return "changes_" + currentCircuit.id;
+    const circuitName = currentCircuit.file.split("/").pop().replace(/\.json$/i, "");
+    return "changes_" + circuitName;
   }
 
   return "changes_template";
