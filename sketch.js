@@ -214,7 +214,7 @@ const DRIVERS = {
   maxVerstappen: {
     name: "Max Verstappen",
     team: "RedBull",
-    image: "max.png",
+    image: "cars/redbull.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -224,7 +224,7 @@ const DRIVERS = {
   isackHadjar: {
     name: "Isack Hadjar",
     team: "RedBull",
-    image: "hadjar.png",
+    image: "cars/redbull.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -234,7 +234,7 @@ const DRIVERS = {
   landoNorris: {
     name: "Lando Norris",
     team: "McLaren",
-    image: "lando.png",
+    image: "cars/mclaren.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -244,7 +244,7 @@ const DRIVERS = {
   oscarPiastri: {
     name: "Oscar Piastri",
     team: "McLaren",
-    image: "oscar.png",
+    image: "cars/mclaren.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -254,7 +254,7 @@ const DRIVERS = {
   lewisHamilton: {
     name: "Lewis Hamilton",
     team: "Ferrari",
-    image: "lewis.png",
+    image: "cars/ferrari.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -264,7 +264,7 @@ const DRIVERS = {
   charlesLeclerc: {
     name: "Charles Leclerc",
     team: "Ferrari",
-    image: "charles.png",
+    image: "cars/ferrari.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -274,7 +274,7 @@ const DRIVERS = {
   georgeRussel: {
     name: "George Russel",
     team: "Mercedes",
-    image: "russel.png",
+    image: "cars/mereceds.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -284,7 +284,7 @@ const DRIVERS = {
   kimiAntonelli: {
     name: "Kimi Antonelli",
     team: "Mercedes",
-    image: "kimi.png",
+    image: "cars/mereceds.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -310,7 +310,6 @@ function assetPath(path) {
     if (window.location.pathname.includes("/website/")) {
         return "../" + path;
     }
-
     return path;
 }
 

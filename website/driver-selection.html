@@ -269,5 +269,28 @@
     <p>Choose your driver. Own the track.</p>
   </footer>
 
+  <script>
+    
+    const params = new URLSearchParams(window.location.search);
+    const selectedCircuit = params.get("circuit");
+
+    document.querySelectorAll(".try-button").forEach(link => {
+        const linkUrl = new URL(link.href);
+        const driver = linkUrl.searchParams.get("driver");
+
+        if (!driver) return;
+
+        if (selectedCircuit) {
+            // A circuit was already selected. Send both choices to the game.
+            link.href =
+                `../game.html?circuit=${encodeURIComponent(selectedCircuit)}&driver=${encodeURIComponent(driver)}`;
+        } else {
+            // No circuit selected yet. Send the driver to circuit selection.
+            link.href =
+                `circuit-selection.html?driver=${encodeURIComponent(driver)}`;
+        }
+    });
+</script>
+
 </body>
 </html>

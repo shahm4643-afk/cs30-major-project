@@ -47,18 +47,7 @@ body {
     font-size: 21px;
 }
 
-.topbar nav {
-    display: flex;
-    gap: 34px;
-}
 
-.topbar nav a {
-    text-decoration: none;
-    color: #b9bdc7;
-    font-size: 19px;
-    font-weight: 600;
-    transition: 0.2s;
-}
 
 .topbar nav a:hover,
 .topbar nav a.active {
