@@ -48,7 +48,7 @@ const CIRCUIT_COLORS = {
     grass: "#438B3D",
     white: "#FFFFFF",
     water: "#4B91A0",
-    runoff: "	#CBB995",
+    runoff: "#CBB995",
     buildings: "#ED2939",
     buildingsDark: "#707070",
   },
@@ -121,7 +121,7 @@ const CIRCUITS = {
   monaco: {
     file: "circuits/monaco.json",
     palette: "monaco",
-    startPosition: { x: 134, y: 512 },
+    startPosition: { x: 134, y: 491 },
     scale: 1.2,
     shiftY: 52,
     carSize: 1.3,
@@ -271,10 +271,10 @@ const DRIVERS = {
     turnSpeed: 0.067,
   },
 
-  georgeRussel: {
+  georgeRussell: {
     name: "George Russel",
     team: "Mercedes",
-    image: "cars/mereceds.png",
+    image: "cars/mercedes.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -284,7 +284,7 @@ const DRIVERS = {
   kimiAntonelli: {
     name: "Kimi Antonelli",
     team: "Mercedes",
-    image: "cars/mereceds.png",
+    image: "cars/mercedes.png",
     acceleration: 0.2,
     maxSpeed: 10,
     friction: 0.98,
@@ -302,15 +302,12 @@ let currentCircuit;
 
 let playerCar;
 let selectedDriver;
-let temporaryCarImage;
-let ferrariCarImage;
 let embeddedGame = false;
+let loadErrorMessage = "";
 
 function assetPath(path) {
-    if (window.location.pathname.includes("/website/")) {
-        return "../" + path;
-    }
-    return path;
+  const prefix = window.location.pathname.includes("/website/") ? "../" : "";
+  return prefix + path;
 }
 
 // BUTTON SIZES AND POSITIONS
@@ -352,7 +349,6 @@ let lastMouseY = 0;
 
 // SETUP
 async function setup() {
-
   const gameContainer = document.getElementById("game-container");
 
   embeddedGame = Boolean(gameContainer);
@@ -376,102 +372,84 @@ async function setup() {
   gridColumns = Math.floor(width / CELL_SIZE);
   grid = generateEmptyGrid(gridColumns, gridRows);
 
-  // Load each circuit and its reference image, if it has one
-  for (let name in CIRCUITS) {
-    CIRCUITS[name].data = await loadJSON(
-        assetPath(CIRCUITS[name].file)
-    );
+  // Read the selected driver and circuit from the website URL.
+  const params = new URLSearchParams(window.location.search);
+  const requestedDriver = params.get("driver");
+  const requestedCircuit = params.get("circuit");
 
-    if (CIRCUITS[name].referenceFile) {
-        CIRCUITS[name].referenceImage = await loadImage(
-            assetPath(CIRCUITS[name].referenceFile)
-        );
-    }
-  }
-
-// Read the selected driver and circuit from the website URL.
-const params = new URLSearchParams(window.location.search);
-
-const requestedDriver = params.get("driver");
-const requestedCircuit = params.get("circuit");
-
-
-// Convert short driver IDs into the actual DRIVERS object keys.
-const driverKeys = {
-
+  // Convert the short driver IDs used by the website.
+  const driverKeys = {
     norris: "landoNorris",
     piastri: "oscarPiastri",
-
     leclerc: "charlesLeclerc",
     hamilton: "lewisHamilton",
-
     verstappen: "maxVerstappen",
     hadjar: "isackHadjar",
+    russell: "georgeRusselll",
+    antonelli: "kimiAntonelli",
+  };
 
-    russell: "georgeRussel",
-    antonelli: "kimiAntonelli"
+  const driverData = DRIVERS[driverKeys[requestedDriver] || requestedDriver];
 
-};
+  if (!driverData) {
+    const circuitQuery = requestedCircuit
+      ? "?circuit=" + encodeURIComponent(requestedCircuit)
+      : "";
 
-
-// Find the selected driver's information.
-const driverData = DRIVERS[
-    driverKeys[requestedDriver] || requestedDriver
-];
-
-
-// If no valid driver was selected, return to driver selection.
-if (!driverData) {
-
-    window.location.href =
-        "website/driver-selection.html" +
-        (requestedCircuit
-            ? "?circuit=" + encodeURIComponent(requestedCircuit)
-            : "");
-
+    window.location.href = "website/driver-selection.html" + circuitQuery;
     return;
+  }
 
-}
+  const selectedCircuitData = CIRCUITS[requestedCircuit];
 
-
-// Load the actual selected driver's image.
-const driverImage = await loadImage(
-    assetPath(driverData.image)
-);
-
-
-// Create the selected driver.
-selectedDriver = new Driver(
-    driverData.name,
-    driverData.team,
-    driverImage,
-    driverData.acceleration,
-    driverData.maxSpeed,
-    driverData.friction,
-    driverData.turnSpeed
-);
-
-
-// Update button positions.
-updateButtonPositions();
-
-
-// Make sure a valid circuit was selected.
-if (!requestedCircuit || !CIRCUITS[requestedCircuit]) {
-
+  if (!selectedCircuitData) {
     window.location.href =
-        "website/circuit-selection.html?driver=" +
-        encodeURIComponent(requestedDriver);
-
+      "website/circuit-selection.html?driver=" +
+      encodeURIComponent(requestedDriver);
     return;
+  }
 
+  // Load only the selected circuit and car at the same time.
+  try {
+    const [circuitData, driverImage, referenceImage] = await Promise.all([
+      loadJSON(assetPath(selectedCircuitData.file)),
+      loadImage(assetPath(driverData.image)),
+      selectedCircuitData.referenceFile
+        ? loadImage(assetPath(selectedCircuitData.referenceFile))
+        : Promise.resolve(null),
+    ]);
+
+    if (!Array.isArray(circuitData) || circuitData.length === 0 ||
+        !Array.isArray(circuitData[0])) {
+      throw new Error("The selected circuit file is empty or invalid.");
+    }
+
+    selectedCircuitData.data = circuitData;
+
+    if (referenceImage) {
+      selectedCircuitData.referenceImage = referenceImage;
+    }
+
+    selectedDriver = new Driver(
+      driverData.name,
+      driverData.team,
+      driverImage,
+      driverData.acceleration,
+      driverData.maxSpeed,
+      driverData.friction,
+      driverData.turnSpeed
+    );
+  }
+  catch (error) {
+    console.error("Unable to load the selected car or circuit:", error);
+    gameState = "error";
+    loadErrorMessage = "Could not load the selected car or circuit. Please return to selection and try again.";
+    return;
+  }
+
+  updateButtonPositions();
+  startCircuit(selectedCircuitData);
 }
-
-
-// Automatically start the selected circuit.
-startCircuit(CIRCUITS[requestedCircuit]);
-}
-
 
 function draw() {
   background(EDITOR_BACKGROUND);
@@ -484,6 +462,12 @@ function draw() {
 
   else if (gameState === "home") {
     menuScreen();
+  }
+
+  else if (gameState === "error") {
+    fill("white");
+    textSize(24);
+    text(loadErrorMessage, width / 2, height / 2, width * 0.8);
   }
 
   else if (gameState === "playing") {
@@ -729,13 +713,24 @@ function displayGrid() {
 
     if (playerCar.driver.image) {
       imageMode(CENTER);
-      image(
-        playerCar.driver.image,
-        0,
-        0,
-        CELL_SIZE * 4 * playerCar.carSize,
-        CELL_SIZE * 4 * playerCar.carSize
-      );
+
+      const carImage = playerCar.driver.image;
+      const carBoxSize = CELL_SIZE * 4 * playerCar.carSize;
+      const imageAspect = carImage.height > 0
+        ? carImage.width / carImage.height
+        : 1;
+
+      let imageWidth = carBoxSize;
+      let imageHeight = carBoxSize;
+
+      if (imageAspect > 1) {
+        imageHeight = carBoxSize / imageAspect;
+      }
+      else {
+        imageWidth = carBoxSize * imageAspect;
+      }
+
+      image(carImage, 0, 0, imageWidth, imageHeight);
     }
 
     pop();
@@ -852,7 +847,10 @@ function checkCollision(carX, carY) {
     return "crashed";
   }
 
-  if (grid[gridY][gridX] === IMPASSABLE) {
+  const cell = grid[gridY][gridX];
+
+  // Keep older saved black wall cells solid as well.
+  if (cell === IMPASSABLE || cell === "#000000") {
     return "crashed";
   }
 
