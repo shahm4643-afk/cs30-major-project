@@ -24,8 +24,10 @@ const PADDING = { left: 100, top: 100, right: 1, bottom: 1 };
 // CIRCUIT COLORS
 const CIRCUIT_COLORS = {
   yasMarina: {
+    sector: "#ee07ee",
     track: "#585757",
     grass: "#2d822a",
+    gdarkgrass: "#1c5a1a",
     white: "#FFFFFF",
     water: "#25BFE0",
     runoff: "#3db9ae",
@@ -110,10 +112,11 @@ const CIRCUITS = {
   yasMarina: {
     file: "circuits/yasMarina.json",
     palette: "yasMarina",
-    startPosition: { x: 180, y: 70 },
-    scale: 0.57,
+    startPosition: { x: 680, y: 573 },
+    scale: 0.4,
     shiftY: 0,
     carSize: 2,
+    speedMultiplier: 1.15,
     startingAngle: -90,
     openInEditor: false,
   },
@@ -121,10 +124,11 @@ const CIRCUITS = {
   monaco: {
     file: "circuits/monaco.json",
     palette: "monaco",
-    startPosition: { x: 134, y: 491 },
-    scale: 1.2,
-    shiftY: 52,
-    carSize: 1.3,
+    startPosition: { x: 134, y: 445 },
+    scale: 0.9,
+    shiftY: 0,
+    carSize: 1.2,
+    speedMultiplier: 0.8,
     startingAngle: 180,
     openInEditor: false,
   },
@@ -136,6 +140,7 @@ const CIRCUITS = {
     scale: 0.8,
     shiftY: 0,
     carSize: 1.5,
+    speedMultiplier: 0.95,
     startingAngle: -34,
     openInEditor: false,
   },
@@ -144,9 +149,10 @@ const CIRCUITS = {
     file: "circuits/spaFrancorchamps.json",
     palette: "spa",
     startPosition: { x: 355, y: 280 },
-    scale: 0.8,
+    scale: 0.5,
     shiftY: 0,
     carSize: 2,
+    speedMultiplier: 1.2,
     startingAngle: 0,
     openInEditor: false,
   },
@@ -158,6 +164,7 @@ const CIRCUITS = {
     scale: 0.7,
     shiftY: 0,
     carSize: 2,
+    speedMultiplier: 1,
     startingAngle: 0,
     openInEditor: false,
   },
@@ -169,6 +176,7 @@ const CIRCUITS = {
     scale: 0.75,
     shiftY: 0,
     carSize: 1,
+    speedMultiplier: 1,
     startingAngle: 0,
     openInEditor: false,
   },
@@ -199,6 +207,8 @@ class Car {
 
     this.speed = 0;
     this.angle = radians(startingAngle);
+    this.moveAngle = this.angle;   // the direction the car is actually travelling
+    this.sliding = false;
     this.carSize = carSize;
 
     this.state = "racing";
@@ -346,6 +356,9 @@ let movingCircuit = false;
 let lastMouseX = 0;
 let lastMouseY = 0;
 
+// Drift settings
+const DRIFT_MIN_SPEED = 3;     // you must be going at least this fast to drift
+const DRIFT_TURN_BOOST = 1.6;  // how much sharper the car turns while drifting
 
 // SETUP
 function stopArrowKeyScroll(event) {
@@ -724,8 +737,12 @@ function displayGrid() {
       imageMode(CENTER);
 
       // Keep the same square display size as the original Red Bull car.
-      const carSize = CELL_SIZE * 4 * playerCar.carSize;
-      image(playerCar.driver.image, 0, 0, carSize, carSize);
+      const carImage = playerCar.driver.image;
+
+      const carWidth = CELL_SIZE * 5 * playerCar.carSize;
+      const carHeight = CELL_SIZE * 2.5 * playerCar.carSize;
+
+      image(carImage, 0, 0, carWidth, carHeight);
     }
 
     pop();
@@ -752,6 +769,11 @@ function handleMovement() {
     return;
   }
 
+  // Each circuit has its own base speed
+  let speedMultiplier = currentCircuit.speedMultiplier || 1;
+  let acceleration = playerCar.driver.acceleration * speedMultiplier;
+  let maxSpeed = playerCar.driver.maxSpeed * speedMultiplier;
+
   // Start the lap timer
   if (!playerCar.started && (keyIsDown(UP_ARROW) || keyIsDown(DOWN_ARROW))) {
     playerCar.started = true;
@@ -760,64 +782,96 @@ function handleMovement() {
 
   // Acceleration and braking
   if (keyIsDown(UP_ARROW)) {
-    playerCar.speed += playerCar.driver.acceleration;
+    playerCar.speed += acceleration;
   }
 
   if (keyIsDown(DOWN_ARROW)) {
-    playerCar.speed -= playerCar.driver.acceleration;
+    playerCar.speed -= acceleration;
   }
 
-  // Steering
+  // Steering: -1 is left, 1 is right
+  let steering = 0;
+
   if (keyIsDown(LEFT_ARROW)) {
-    playerCar.angle -= playerCar.driver.turnSpeed;
+    steering -= 1;
   }
 
   if (keyIsDown(RIGHT_ARROW)) {
-    playerCar.angle += playerCar.driver.turnSpeed;
+    steering += 1;
   }
 
-  // Apply friction and limit the car's speed
+  // Drift: hold Shift while steering and going fast enough
+  let drifting = keyIsDown(SHIFT) && steering !== 0 && playerCar.speed > DRIFT_MIN_SPEED;
+
+  let turnSpeed = playerCar.driver.turnSpeed;
+
+  if (drifting) {
+    turnSpeed *= DRIFT_TURN_BOOST;
+  }
+
+  playerCar.angle += steering * turnSpeed;
+
+  // How far the car is pointing away from where it is travelling
+  let angleDifference = atan2(
+    sin(playerCar.angle - playerCar.moveAngle),
+    cos(playerCar.angle - playerCar.moveAngle)
+  );
+
+  if (drifting) {
+    // The travel direction follows slowly, so the car slides sideways
+    playerCar.sliding = true;
+    playerCar.moveAngle += angleDifference * 0.04;
+    playerCar.speed *= 0.99;
+  }
+  else if (playerCar.sliding) {
+    // Shift released: the tyres grip again and the car straightens out
+    playerCar.moveAngle += angleDifference * 0.15;
+
+    if (abs(angleDifference) < 0.03) {
+      playerCar.sliding = false;
+      playerCar.moveAngle = playerCar.angle;
+    }
+  }
+  else {
+    playerCar.moveAngle = playerCar.angle;
+  }
+
+  // Apply friction depending on the surface
   let playerGridX = Math.floor((playerCar.x + CELL_SIZE / 2) / CELL_SIZE);
   let playerGridY = Math.floor((playerCar.y + CELL_SIZE / 2) / CELL_SIZE);
 
-// Apply friction depending on the surface
-if (
-  playerGridX < 0 ||
-  playerGridX >= gridColumns ||
-  playerGridY < 0 ||
-  playerGridY >= gridRows
-) {
-  playerCar.speed *= 0.85;
-}
-
-else {
-  let currentCell = grid[playerGridY][playerGridX];
-
-  // Grass: slow down drastically
-  if (currentCell === currentPalette.grass) {
-    playerCar.speed *= 0.30;
-  }
-
-  // Other surfaces that aren't the track
-  else if (currentCell !== currentPalette.track) {
+  if (
+    playerGridX < 0 ||
+    playerGridX >= gridColumns ||
+    playerGridY < 0 ||
+    playerGridY >= gridRows
+  ) {
     playerCar.speed *= 0.85;
   }
-
-  // Normal track
   else {
-    playerCar.speed *= playerCar.driver.friction;
+    let currentCell = grid[playerGridY][playerGridX];
+
+    // Grass: slow down drastically
+    if (currentCell === currentPalette.grass) {
+      playerCar.speed *= 0.30;
+    }
+
+    // Other surfaces that aren't the track
+    else if (currentCell !== currentPalette.track) {
+      playerCar.speed *= 0.85;
+    }
+
+    // Normal track
+    else {
+      playerCar.speed *= playerCar.driver.friction;
+    }
   }
-}
 
-  playerCar.speed = constrain(
-    playerCar.speed,
-    -playerCar.driver.maxSpeed / 2,
-    playerCar.driver.maxSpeed
-  );
+  playerCar.speed = constrain(playerCar.speed, -maxSpeed / 2, maxSpeed);
 
-  // Move the car
-  playerCar.x += cos(playerCar.angle) * playerCar.speed;
-  playerCar.y += sin(playerCar.angle) * playerCar.speed;
+  // Move the car in the direction it is travelling, not the way it faces
+  playerCar.x += cos(playerCar.moveAngle) * playerCar.speed;
+  playerCar.y += sin(playerCar.moveAngle) * playerCar.speed;
 
   // Check for a crash or finish line
   playerCar.state = checkCollision(playerCar.x, playerCar.y);
