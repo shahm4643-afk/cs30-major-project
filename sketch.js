@@ -20,13 +20,18 @@ const KERB_WHITE = 5;
 // Empty cells added around every circuit 
 const PADDING = { left: 100, top: 100, right: 1, bottom: 1 };
 
+const SECTOR_MARKER = "#ee07ee";
+const SECTOR_COLORS = {
+  trackBest: "#A855F7",   // Purple
+  personalBest: "#22C55E", // Green
+  slower: "#FACC15",       // Yellow
+};
 
 // CIRCUIT COLORS
 const CIRCUIT_COLORS = {
   yasMarina: {
-    sector: "#ee07ee",
     track: "#585757",
-    grass: "#2d822a",
+    grass: "#96d483",
     gdarkgrass: "#1c5a1a",
     white: "#FFFFFF",
     water: "#25BFE0",
@@ -37,7 +42,7 @@ const CIRCUIT_COLORS = {
 
   monaco: {
     track: "#585757",
-    grass: "#53634B",
+    grass: "#4b7d31",
     white: "#FFFFFF",
     water: "#168FC1",
     runoff: "#B8A98D",
@@ -93,16 +98,6 @@ const CIRCUIT_COLORS = {
     buildings: "#A6A6A6",
     buildingsDark: "#000000",
   },
-
-  montreal: {
-    track: "#585757",
-    grass: "#397044",
-    white: "#FFFFFF",
-    water: "#287DA5",
-    runoff: "#B8B8B8",
-    buildings: "#929292",
-    buildingsDark: "#626262",
-  },
 };
 
 
@@ -110,6 +105,7 @@ const CIRCUIT_COLORS = {
 // startPosition is measured from the circuit's own file. The padding is added automatically.
 const CIRCUITS = {
   yasMarina: {
+    name: "Yas Marina",
     file: "circuits/yasMarina.json",
     palette: "yasMarina",
     startPosition: { x: 680, y: 573 },
@@ -122,6 +118,7 @@ const CIRCUITS = {
   },
 
   monaco: {
+    name: "Circuit de Monaco",
     file: "circuits/monaco.json",
     palette: "monaco",
     startPosition: { x: 134, y: 445 },
@@ -130,10 +127,11 @@ const CIRCUITS = {
     carSize: 1.2,
     speedMultiplier: 0.8,
     startingAngle: 180,
-    openInEditor: false,
+    openInEditor: true,
   },
 
   redBullRing: {
+    name: "Redbull Ring",
     file: "circuits/redbullRing.json",
     palette: "redBullRing",
     startPosition: { x: 513, y: 395 },
@@ -146,6 +144,7 @@ const CIRCUITS = {
   },
 
   spa: {
+    name: "Circuit de Spa-Francorchamps",
     file: "circuits/spaFrancorchamps.json",
     palette: "spa",
     startPosition: { x: 355, y: 280 },
@@ -158,6 +157,7 @@ const CIRCUITS = {
   },
 
   monza: {
+    name: "Autodromo Nazionale Monza",
     file: "circuits/monza.json",
     palette: "monza",
     startPosition: { x: 560, y: 535 },
@@ -170,6 +170,7 @@ const CIRCUITS = {
   },
 
   silverstone: {
+    name: "Silverstonee",
     file: "circuits/silverstone.json",
     palette: "silverstone",
     startPosition: { x: 235, y: 140 },
@@ -215,6 +216,12 @@ class Car {
     this.started = false;
     this.startTime = 0;
     this.finalTime = 0;
+    // Sector timing
+    this.sectorTimes = [null, null, null];
+    this.sectorResults = [null, null, null];
+
+    this.nextSector = 0;
+    this.sectorStartTime = 0;
   }
 }
 
@@ -312,6 +319,8 @@ let currentCircuit;
 
 let playerCar;
 let selectedDriver;
+let bestSectorTimes = [null, null, null];
+let previousSectorTimes = [null, null, null];
 let embeddedGame = false;
 let loadErrorMessage = "";
 
@@ -526,7 +535,14 @@ function draw() {
 
 // CIRCUIT SETUP
 function startCircuit(circuit) {
-  currentCircuit = circuit;
+
+  // Reset sector comparisons only when changing circuits.
+  if (currentCircuit !== circuit) {
+    bestSectorTimes = [null, null, null];
+    previousSectorTimes = [null, null, null];
+  }
+
+  currentCircuit = circuit; 
   selectPalette(circuit.palette);
 
   circuitShiftX = 0;
@@ -629,31 +645,56 @@ function displayGrid() {
     background("#2c3443");
   }
 
-  // Only draw the cells that are on screen
+  // Find the visible part of the circuit.
   let firstColumn = max(0, screenToColumn(0));
   let lastColumn = min(gridColumns - 1, screenToColumn(width));
   let firstRow = max(0, screenToRow(0));
   let lastRow = min(gridRows - 1, screenToRow(height));
 
   push();
+
   translate(circuitPositionX, circuitPositionY);
   scale(circuitScale);
 
-  // Draw the reference image behind the circuit
-  if (gameState === "editing" && currentCircuit && currentCircuit.referenceImage) {
+  // REFERENCE IMAGE (underneath the circuit)
+  if (
+    gameState === "editing" &&
+    currentCircuit &&
+    currentCircuit.referenceImage
+  ) {
+
+    let ref = currentCircuit.referenceImage;
+
+    let mapWidth = currentCircuit.data[0].length * CELL_SIZE;
+    let mapHeight = currentCircuit.data.length * CELL_SIZE;
+
+    // Change these values to adjust the image.
+    let refScale = 0.5;
+    let refX = 700;
+    let refY = 500;
+
+    let imageScale = Math.min(
+      mapWidth / ref.width,
+      mapHeight / ref.height
+    ) * refScale;
+
     tint(255, 150);
-    imageMode(CENTER, CENTER);
+    imageMode(CORNER);
 
     image(
-      currentCircuit.referenceImage,
-      PADDING.left * CELL_SIZE + 900,
-      PADDING.top * CELL_SIZE - 100,
-      currentCircuit.data[0].length * CELL_SIZE * 1,
-      currentCircuit.data.length * CELL_SIZE*0.7
+      ref,
+      refX,
+      refY,
+      ref.width * imageScale,
+      ref.height * imageScale
     );
 
     noTint();
+    imageMode(CORNER);
   }
+
+  // CIRCUIT GRID
+  let tileOpacity = 190;
 
   if (gameState === "editing") {
     stroke(160);
@@ -665,6 +706,7 @@ function displayGrid() {
 
   for (let y = firstRow; y <= lastRow; y++) {
     for (let x = firstColumn; x <= lastColumn; x++) {
+
       let cell = grid[y][x];
 
       if (gameState !== "editing" && cell === OPEN_TILE) {
@@ -672,48 +714,73 @@ function displayGrid() {
       }
 
       if (typeof cell === "string") {
-        fill(cell);
+
+        if (
+          gameState === "editing" &&
+          currentCircuit &&
+          currentCircuit.referenceImage
+        ) {
+          let tileColor = color(cell);
+
+          fill(
+            red(tileColor),
+            green(tileColor),
+            blue(tileColor),
+            tileOpacity
+          );
+        }
+        else {
+          fill(cell);
+        }
       }
+
       else if (cell === KERB_RED) {
         fill("#d62938");
       }
+
       else if (cell === KERB_WHITE) {
-        if (currentCircuit === CIRCUITS.spa) {
-          fill("#e1c912");
-        }
-        else {
-          fill("#FFFFFF");
-        }
+        fill(currentCircuit === CIRCUITS.spa ? "#e1c912" : "#FFFFFF");
       }
+
       else if (cell === IMPASSABLE) {
         fill("black");
       }
+
       else if (cell === FINISH_LINE) {
         fill("white");
       }
+
       else if (cell === DARK_FINISH) {
         fill(51, 51, 51);
       }
-      else if (currentCircuit === CIRCUITS.yasMarina) {
-        fill("#a1aea1");
-      }
-      else if (currentCircuit === CIRCUITS.monaco) {
-        fill("#7caba9");
-      }
+
       else if (gameState === "editing" && cell === OPEN_TILE) {
         noFill();
       }
+
+      else if (currentCircuit === CIRCUITS.yasMarina) {
+        fill("#a1aea1");
+      }
+
+      else if (currentCircuit === CIRCUITS.monaco) {
+        fill("#7caba9");
+      }
+
       else {
         fill(220);
       }
 
-      square(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE);
+      square(
+        x * CELL_SIZE,
+        y * CELL_SIZE,
+        CELL_SIZE
+      );
     }
   }
 
   pop();
 
-  // Draw the player's car
+  // PLAYER'S CAR
   if (
     playerCar &&
     (
@@ -722,27 +789,37 @@ function displayGrid() {
       gameState === "won"
     )
   ) {
+
     push();
+
     translate(circuitPositionX, circuitPositionY);
     scale(circuitScale);
 
     push();
+
     translate(
       playerCar.x + CELL_SIZE / 2,
       playerCar.y + CELL_SIZE / 2
     );
+
     rotate(playerCar.angle);
 
     if (playerCar.driver.image) {
+
       imageMode(CENTER);
 
-      // Keep the same square display size as the original Red Bull car.
       const carImage = playerCar.driver.image;
 
       const carWidth = CELL_SIZE * 5 * playerCar.carSize;
       const carHeight = CELL_SIZE * 2.5 * playerCar.carSize;
 
-      image(carImage, 0, 0, carWidth, carHeight);
+      image(
+        carImage,
+        0,
+        0,
+        carWidth,
+        carHeight
+      );
     }
 
     pop();
@@ -778,6 +855,7 @@ function handleMovement() {
   if (!playerCar.started && (keyIsDown(UP_ARROW) || keyIsDown(DOWN_ARROW))) {
     playerCar.started = true;
     playerCar.startTime = millis();
+    playerCar.sectorStartTime = millis();
   }
 
   // Acceleration and braking
@@ -851,12 +929,29 @@ function handleMovement() {
   else {
     let currentCell = grid[playerGridY][playerGridX];
 
-    // Grass: slow down drastically
-    if (currentCell === currentPalette.grass) {
+    // Yas Marina runoff
+    if (
+      currentCircuit === CIRCUITS.yasMarina &&
+      currentCell === currentPalette.runoff
+    ) {
+      playerCar.speed *= 0.10;
+    }
+
+    // Sector and finish markers
+    else if (
+      isSectorMarker(currentCell) ||
+      currentCell === FINISH_LINE ||
+      currentCell === DARK_FINISH
+    ) {
+      playerCar.speed *= playerCar.driver.friction;
+    }
+
+    // Grass
+    else if (currentCell === currentPalette.grass) {
       playerCar.speed *= 0.30;
     }
 
-    // Other surfaces that aren't the track
+    // Other surfaces
     else if (currentCell !== currentPalette.track) {
       playerCar.speed *= 0.85;
     }
@@ -869,45 +964,163 @@ function handleMovement() {
 
   playerCar.speed = constrain(playerCar.speed, -maxSpeed / 2, maxSpeed);
 
-  // Move the car in the direction it is travelling, not the way it faces
+  // Remember the previous position.
+  let previousX = playerCar.x;
+  let previousY = playerCar.y;
+
+  // Move the car.
   playerCar.x += cos(playerCar.moveAngle) * playerCar.speed;
   playerCar.y += sin(playerCar.moveAngle) * playerCar.speed;
 
-  // Check for a crash or finish line
+  // Check for walls.
   playerCar.state = checkCollision(playerCar.x, playerCar.y);
 
-  if (playerCar.state === "won") {
-    playerCar.finalTime = millis() - playerCar.startTime;
-    gameState = "won";
+  if (playerCar.state === "crashed") {
+    gameState = "finished";
+    return;
   }
 
-  else if (playerCar.state === "crashed") {
-    gameState = "finished";
-  }
+  // Check sector checkpoints and finish line.
+  checkSectorCrossing(previousX, previousY);
 }
 
 
 // COLLISION DETECTION
+// Get the value of a circuit cell at a position.
+function getCellAt(x, y) {
+  let gridX = Math.floor((x + CELL_SIZE / 2) / CELL_SIZE);
+  let gridY = Math.floor((y + CELL_SIZE / 2) / CELL_SIZE);
+
+  if (
+    gridX < 0 ||
+    gridX >= gridColumns ||
+    gridY < 0 ||
+    gridY >= gridRows
+  ) {
+    return null;
+  }
+
+  return grid[gridY][gridX];
+}
+
+
+// Check whether a cell is a sector checkpoint.
+function isSectorMarker(cell) {
+  return (
+    typeof cell === "string" &&
+    cell.toLowerCase() === SECTOR_MARKER.toLowerCase()
+  );
+}
+
+
+// Check for a crash.
 function checkCollision(carX, carY) {
-  let gridX = Math.floor((carX + CELL_SIZE / 2) / CELL_SIZE);
-  let gridY = Math.floor((carY + CELL_SIZE / 2) / CELL_SIZE);
+  let cell = getCellAt(carX, carY);
 
-  if (gridX < 0 || gridX >= gridColumns || gridY < 0 || gridY >= gridRows) {
+  if (cell === null || cell === IMPASSABLE || cell === "#000000") {
     return "crashed";
-  }
-
-  const cell = grid[gridY][gridX];
-
-  // Keep older saved black wall cells solid as well.
-  if (cell === IMPASSABLE || cell === "#000000") {
-    return "crashed";
-  }
-
-  if (grid[gridY][gridX] === FINISH_LINE || grid[gridY][gridX] === DARK_FINISH) {
-    return "won";
   }
 
   return "racing";
+}
+
+
+// Record a completed sector.
+function recordSectorTime(sector) {
+  let splitTime = millis() - playerCar.sectorStartTime;
+
+  playerCar.sectorTimes[sector] = splitTime;
+
+  // New fastest sector this session.
+  if (
+    bestSectorTimes[sector] === null ||
+    splitTime < bestSectorTimes[sector]
+  ) {
+    playerCar.sectorResults[sector] = {
+      color: SECTOR_COLORS.trackBest,
+      label: "BEST"
+    };
+
+    bestSectorTimes[sector] = splitTime;
+  }
+
+  // Faster than the previous attempt.
+  else if (
+    previousSectorTimes[sector] !== null &&
+    splitTime < previousSectorTimes[sector]
+  ) {
+    playerCar.sectorResults[sector] = {
+      color: SECTOR_COLORS.personalBest,
+      label: "FASTER"
+    };
+  }
+
+  // Slower than the previous attempt.
+  else {
+    playerCar.sectorResults[sector] = {
+      color: SECTOR_COLORS.slower,
+      label: "SLOWER"
+    };
+  }
+
+  previousSectorTimes[sector] = splitTime;
+  playerCar.sectorStartTime = millis();
+}
+
+
+// Detect the two sector lines and finish line.
+function checkSectorCrossing(previousX, previousY) {
+
+  // Check the path between the car's old and new positions.
+  let distance = dist(
+    previousX, previousY,
+    playerCar.x, playerCar.y
+  );
+
+  let steps = Math.max(1, Math.ceil(distance / (CELL_SIZE / 2)));
+
+  let previousCell = getCellAt(previousX, previousY);
+
+  for (let i = 1; i <= steps; i++) {
+
+    let amount = i / steps;
+
+    let x = previousX + (playerCar.x - previousX) * amount;
+    let y = previousY + (playerCar.y - previousY) * amount;
+
+    let currentCell = getCellAt(x, y);
+
+    // First and second purple checkpoints.
+    if (
+      isSectorMarker(currentCell) &&
+      !isSectorMarker(previousCell) &&
+      playerCar.nextSector < 2
+    ) {
+      recordSectorTime(playerCar.nextSector);
+      playerCar.nextSector++;
+    }
+
+    // Finish line.
+    let crossedFinish =
+      (currentCell === FINISH_LINE || currentCell === DARK_FINISH) &&
+      previousCell !== FINISH_LINE &&
+      previousCell !== DARK_FINISH;
+
+    if (crossedFinish && playerCar.nextSector === 2) {
+
+      // Record the third sector.
+      recordSectorTime(2);
+
+      // Complete the lap.
+      playerCar.finalTime = millis() - playerCar.startTime;
+      playerCar.state = "won";
+      gameState = "won";
+
+      return;
+    }
+
+    previousCell = currentCell;
+  }
 }
 
 
@@ -1099,35 +1312,109 @@ function updateButtonPositions() {
 
 
 // LAP TIME
+function formatRaceTime(time) {
+  return (time / 1000).toFixed(3);
+}
+
+
 function drawTimes() {
   if (!playerCar) {
     return;
   }
 
+  push();
+  noStroke();
+  textAlign(CENTER, CENTER);
+
+  // DRIVER AND CIRCUIT NAME
+  fill(15, 21, 32, 230);
+  rect(width / 2 - 170, 12, 340, 55, 8);
+
+  fill("#A8B5C5");
+  textSize(12);
+  text(currentCircuit.name, width / 2, 28);
+
   fill("white");
-  textSize(30);
-  text(timeText(), width / 2, height - 50);
-}
+  textSize(19);
+  text(playerCar.driver.name, width / 2, 49);
 
 
-function timeText() {
-  if (!playerCar) {
-    return "Lap Time: 0.000 s";
-  }
+  // SECTOR TIMING BOX
+  let boxWidth = Math.min(width - 24, 450);
+  let boxHeight = 110;
 
-  if (playerCar.state === "crashed") {
-    return "Lap Time: crashed";
-  }
+  let boxX = width / 2 - boxWidth / 2;
+  let boxY = height - boxHeight - 12;
+
+  fill(15, 21, 32, 235);
+  rect(boxX, boxY, boxWidth, boxHeight, 8);
+
+
+  // LAP TIME
+  let lapTime = 0;
 
   if (playerCar.state === "won") {
-    return "Lap Time: " + (playerCar.finalTime / 1000).toFixed(3) + " s";
+    lapTime = playerCar.finalTime;
+  }
+  else if (playerCar.started) {
+    lapTime = millis() - playerCar.startTime;
   }
 
-  if (!playerCar.started) {
-    return "Lap Time: 0.000 s";
+  fill("white");
+  textSize(18);
+
+  if (playerCar.state === "crashed") {
+    text("LAP TIME: CRASHED", width / 2, boxY + 20);
+  }
+  else {
+    text(
+      "LAP TIME: " + formatRaceTime(lapTime) + " s",
+      width / 2,
+      boxY + 20
+    );
   }
 
-  return "Lap Time: " + ((millis() - playerCar.startTime) / 1000).toFixed(3) + " s";
+
+  // SECTOR TIMES
+  for (let i = 0; i < 3; i++) {
+
+    let color = "#A8B5C5";
+    let label = "WAITING";
+
+    // Show the live time for the current sector.
+    if (
+      playerCar.started &&
+      playerCar.nextSector === i &&
+      playerCar.state === "racing"
+    ) {
+      sectorTime = millis() - playerCar.sectorStartTime;
+      color = "white";
+      label = "LIVE";
+    }
+
+    // Show the completed sector result.
+    else if (playerCar.sectorResults[i] !== null) {
+      color = playerCar.sectorResults[i].color;
+      label = playerCar.sectorResults[i].label;
+    }
+
+    let timeText = "---";
+
+    if (sectorTime !== null) {
+      timeText = formatRaceTime(sectorTime);
+    }
+
+    let columnX = boxX + (boxWidth / 3) * i + boxWidth / 6;
+
+    fill(color);
+    textSize(17);
+    text("S" + (i + 1) + "  " + timeText, columnX, boxY + 61);
+
+    textSize(10);
+    text(label, columnX, boxY + 86);
+  }
+
+  pop();
 }
 
 
@@ -1350,12 +1637,35 @@ function keyPressed(event) {
     return false;
   }
 
-  // Press P to save the circuit and start racing
-  if ((key === "p" || key === "P") && gameState === "editing" && currentCircuit) {
-    kerbPaintMode = false;
-    finishPaintMode = false;
-    saveProgress();
-    gameState = "playing";
+  // Press P to switch between editing and racing
+  if (event.key.toLowerCase() === "p" && currentCircuit) {
+
+    // EDITING → PLAYING
+    if (gameState === "editing") {
+      kerbPaintMode = false;
+      finishPaintMode = false;
+
+      saveProgress();
+      gameState = "playing";
+    }
+
+    // PLAYING / FINISHED / WON → EDITING
+    else if (
+      gameState === "playing" ||
+      gameState === "finished" ||
+      gameState === "won"
+    ) {
+      kerbPaintMode = false;
+      finishPaintMode = false;
+
+      if (playerCar) {
+        playerCar.speed = 0;
+      }
+
+      gameState = "editing";
+    }
+
+    return false;
   }
 
   // Select a colour using number keys
@@ -1416,6 +1726,11 @@ function keyPressed(event) {
   // Press D to paint the dark finish line
   if (key === "d" || key === "D") {
     selectedColor = DARK_FINISH;
+  }
+
+  // S to paint sector markers
+  if ((key === "s" || key === "S") && gameState === "editing") {
+    selectedColor = SECTOR_MARKER;
   }
 
   // Press R to restart the race
