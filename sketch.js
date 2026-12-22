@@ -1382,6 +1382,8 @@ function drawTimes() {
     let label = "WAITING";
 
     // Show the live time for the current sector.
+    let sectorTime = null;
+
     if (
       playerCar.started &&
       playerCar.nextSector === i &&
