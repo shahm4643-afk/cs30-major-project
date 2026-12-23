@@ -13,20 +13,18 @@ const IMPASSABLE = 1;
 const FINISH_LINE = 2;
 const SPAWN_MARKER = "#00FFFF";
 const CELL_SIZE = 10;
-const EDITOR_BACKGROUND = "#2c2929"; // Change this to change the editing background
+const EDITOR_BACKGROUND = "#2c2929";
 const DARK_FINISH = 3;
 const KERB_RED = 4;
 const KERB_WHITE = 5;
 
-
-// Empty cells added around every circuit 
 const PADDING = { left: 100, top: 100, right: 1, bottom: 1 };
 
 const SECTOR_MARKER = "#ee07ee";
 const SECTOR_COLORS = {
-  trackBest: "#A855F7",   // Purple
-  personalBest: "#22C55E", // Green
-  slower: "#FACC15",       // Yellow
+  trackBest: "#A855F7",
+  personalBest: "#22C55E",
+  slower: "#FACC15",
 };
 
 // CIRCUIT COLORS
@@ -43,23 +41,15 @@ const CIRCUIT_COLORS = {
   },
 
   monaco: {
-      track: "#585757",
-      grass: "#569243",
-      white: "#FFFFFF",
-      water: "#7db4cc",
-      treeDark: "#234A20",     // Darker foliage and shading
-      treeTrunk: "#79502F",    // Tree trunk
-      // yachtWindows: "#102331", // Dark windows 6
-      yachtShadow: "#6c6767",  // Shadow and lower hull7
-      // yachtDeck: "#C49A6C",    // Wooden deck details8
-      // yachtDetails: "#D9E0E3", // Antenna and small details9
-      lightrunoff: "#110801",
-      // runoff: "#d5b384",
-      // darkrunoff: "#c8ab82",
-      // buildings: "#B8B8B8",
-      // buildingsDark: "#777777"
-      f1banner: "#dd0909",
-      
+    track: "#585757",
+    grass: "#569243",
+    white: "#FFFFFF",
+    water: "#7db4cc",
+    treeDark: "#234A20",
+    treeTrunk: "#79502F",
+    yachtShadow: "#6c6767",
+    lightrunoff: "#110801",
+    f1banner: "#dd0909",
   },
 
   redBullRing: {
@@ -83,30 +73,25 @@ const CIRCUIT_COLORS = {
   },
 
   monza: {
-    track: "#585757",//1
-    grass: "#34852D",//2
+    track: "#585757",
+    grass: "#34852D",
     white: "#513422",
-
     water: "#3985A0",
-    //runoff: "#D5BD8E",
     runoff: "#fbdc9f",
     buildings: "#ff0000",
-
     buildingsDark: "#707070",
     tree: "#264a27",
     darkgreen: "#1C5517",
   },
 
   silverstone: {
-    track: "#585757", //1
-    grass: "#477A45", //2
-    f1grass: "#2d502c", //3
+    track: "#585757",
+    grass: "#477A45",
+    f1grass: "#2d502c",
     lightgrass: "#6bad69",
-
     lightrunoff: "#fadfb9",
     runoff: "#d5b384",
     darkrunoff: "#c8ab82",
-
     buildings: "#A6A6A6",
     buildingsDark: "#000000",
   },
@@ -114,7 +99,6 @@ const CIRCUIT_COLORS = {
 
 
 // CIRCUITS
-// startPosition is measured from the circuit's own file. The padding is added automatically.
 const CIRCUITS = {
   yasMarina: {
     name: "Yas Marina",
@@ -202,7 +186,6 @@ class Driver {
     this.name = name;
     this.team = team;
     this.image = image;
-
     this.acceleration = acceleration;
     this.maxSpeed = maxSpeed;
     this.friction = friction;
@@ -210,28 +193,22 @@ class Driver {
   }
 }
 
-
 class Car {
   constructor(driver, startPosition, startingAngle, carSize) {
     this.driver = driver;
-
     this.x = startPosition.x * CELL_SIZE;
     this.y = startPosition.y * CELL_SIZE;
-
     this.speed = 0;
     this.angle = radians(startingAngle);
-    this.moveAngle = this.angle;   // the direction the car is actually travelling
+    this.moveAngle = this.angle;
     this.sliding = false;
     this.carSize = carSize;
-
     this.state = "racing";
     this.started = false;
     this.startTime = 0;
     this.finalTime = 0;
-    // Sector timing
     this.sectorTimes = [null, null, null];
     this.sectorResults = [null, null, null];
-
     this.nextSector = 0;
     this.sectorStartTime = 0;
   }
@@ -324,11 +301,9 @@ const DRIVERS = {
 
 // GLOBAL VARIABLES
 let gridRows, gridColumns, grid;
-
 let gameState = "home";
 let finishPaintMode = false;
 let currentCircuit;
-
 let playerCar;
 let selectedDriver;
 let bestSectorTimes = [null, null, null];
@@ -345,15 +320,12 @@ function assetPath(path) {
 let menuButtonWidth = 250;
 let menuButtonHeight = 60;
 let menuButtonX, menuButtonY;
-
 let homeButtonWidth = 100;
 let homeButtonHeight = 40;
 let homeButtonX, homeButtonY;
-
 let restartButtonWidth = 120;
 let restartButtonHeight = 40;
 let restartButtonX, restartButtonY;
-
 
 // CIRCUIT POSITION AND ZOOM
 let circuitScale = 1;
@@ -361,7 +333,6 @@ let circuitPositionX = 0;
 let circuitPositionY = 0;
 let circuitShiftX = 0;
 let circuitShiftY = 0;
-
 
 // CIRCUIT EDITOR
 let spawnPaintMode = false;
@@ -373,14 +344,13 @@ let kerbStripe = 0;
 let gridBeforePainting = null;
 let currentPalette;
 let selectedColor;
-
 let movingCircuit = false;
 let lastMouseX = 0;
 let lastMouseY = 0;
 
-// Drift settings
-const DRIFT_MIN_SPEED = 3;     // you must be going at least this fast to drift
-const DRIFT_TURN_BOOST = 1.6;  // how much sharper the car turns while drifting
+const DRIFT_MIN_SPEED = 3;
+const DRIFT_TURN_BOOST = 1.6;
+
 
 // SETUP
 function stopArrowKeyScroll(event) {
@@ -391,10 +361,8 @@ function stopArrowKeyScroll(event) {
 
 async function setup() {
   const gameContainer = document.getElementById("game-container");
-
   embeddedGame = Boolean(gameContainer);
 
-  // Stop the browser page from scrolling while driving with the arrow keys.
   window.addEventListener("keydown", stopArrowKeyScroll, { capture: true });
 
   const canvasHeight = embeddedGame
@@ -411,17 +379,14 @@ async function setup() {
   }
 
   textAlign(CENTER, CENTER);
-
   gridRows = Math.floor(height / CELL_SIZE);
   gridColumns = Math.floor(width / CELL_SIZE);
   grid = generateEmptyGrid(gridColumns, gridRows);
 
-  // Read the selected driver and circuit from the website URL.
   const params = new URLSearchParams(window.location.search);
   const requestedDriver = params.get("driver");
   const requestedCircuit = params.get("circuit");
 
-  // Convert the short driver IDs used by the website.
   const driverKeys = {
     norris: "landoNorris",
     piastri: "oscarPiastri",
@@ -439,7 +404,6 @@ async function setup() {
     const circuitQuery = requestedCircuit
       ? "?circuit=" + encodeURIComponent(requestedCircuit)
       : "";
-
     window.location.href = "website/driver-selection.html" + circuitQuery;
     return;
   }
@@ -453,7 +417,6 @@ async function setup() {
     return;
   }
 
-  // Load only the selected circuit and car at the same time.
   try {
     const [circuitData, driverImage, referenceImage] = await Promise.all([
       loadJSON(assetPath(selectedCircuitData.file)),
@@ -463,8 +426,11 @@ async function setup() {
         : Promise.resolve(null),
     ]);
 
-    if (!Array.isArray(circuitData) || circuitData.length === 0 ||
-        !Array.isArray(circuitData[0])) {
+    if (
+      !Array.isArray(circuitData) ||
+      circuitData.length === 0 ||
+      !Array.isArray(circuitData[0])
+    ) {
       throw new Error("The selected circuit file is empty or invalid.");
     }
 
@@ -487,7 +453,8 @@ async function setup() {
   catch (error) {
     console.error("Unable to load the selected car or circuit:", error);
     gameState = "error";
-    loadErrorMessage = "Could not load the selected car or circuit. Please return to selection and try again.";
+    loadErrorMessage =
+      "Could not load the selected car or circuit. Please return to selection and try again.";
     return;
   }
 
@@ -503,17 +470,14 @@ function draw() {
     drawHomeButton();
     showCoordinates();
   }
-
   else if (gameState === "home") {
     menuScreen();
   }
-
   else if (gameState === "error") {
     fill("white");
     textSize(24);
     text(loadErrorMessage, width / 2, height / 2, width * 0.8);
   }
-
   else if (gameState === "playing") {
     handleMovement();
     displayGrid();
@@ -523,7 +487,6 @@ function draw() {
     drawHomeButton();
     drawRestartButton();
   }
-
   else if (gameState === "finished" || gameState === "won") {
     displayGrid();
 
@@ -532,7 +495,6 @@ function draw() {
       textSize(50);
       text("LAP COMPLETE", width / 2, 100);
     }
-
     else {
       fill("red");
       textSize(50);
@@ -548,7 +510,6 @@ function draw() {
 
 // CIRCUIT SETUP
 function findSpawnPosition(circuit) {
-  // Search the loaded grid for the spawn marker
   for (let y = 0; y < gridRows; y++) {
     for (let x = 0; x < gridColumns; x++) {
       if (grid[y][x] === SPAWN_MARKER) {
@@ -557,7 +518,6 @@ function findSpawnPosition(circuit) {
     }
   }
 
-  // Fall back to the old coordinates if no marker exists
   return {
     x: circuit.startPosition.x + PADDING.left,
     y: circuit.startPosition.y + PADDING.top
@@ -565,22 +525,18 @@ function findSpawnPosition(circuit) {
 }
 
 function startCircuit(circuit) {
-
-  // Reset sector comparisons only when changing circuits.
   if (currentCircuit !== circuit) {
     bestSectorTimes = [null, null, null];
     previousSectorTimes = [null, null, null];
   }
 
-  currentCircuit = circuit; 
+  currentCircuit = circuit;
   selectPalette(circuit.palette);
-
   circuitShiftX = 0;
   circuitShiftY = circuit.shiftY;
 
   grid = structuredClone(circuit.data);
 
-  // Add extra space around the circuit
   for (let row of grid) {
     row.unshift(...Array(PADDING.left).fill(OPEN_TILE));
     row.push(...Array(PADDING.right).fill(OPEN_TILE));
@@ -594,13 +550,10 @@ function startCircuit(circuit) {
     grid.push(Array(grid[0].length).fill(OPEN_TILE));
   }
 
-  // Put back everything that was painted before
-
   loadProgress();
   gridRows = grid.length;
   gridColumns = grid[0].length;
 
-  // The start position is measured from the circuit file, so add the padding
   const spawnPosition = findSpawnPosition(circuit);
 
   playerCar = new Car(
@@ -610,19 +563,17 @@ function startCircuit(circuit) {
     circuit.carSize
   );
 
-    circuitScale = circuit.scale;
-    gameState = circuit.openInEditor ? "editing" : "playing";
-    centerCircuit();
-  }
-
+  circuitScale = circuit.scale;
+  gameState = circuit.openInEditor ? "editing" : "playing";
+  centerCircuit();
+}
 
 function restartCircuit() {
   if (currentCircuit) {
-    startCircuit(currentCircuit);   // loads your saved painting again
-    gameState = "playing";          // restart should race, not reopen the editor
+    startCircuit(currentCircuit);
+    gameState = "playing";
   }
 }
-
 
 function startTemplate() {
   currentCircuit = null;
@@ -636,15 +587,11 @@ function startTemplate() {
   loadProgress();
   gridRows = grid.length;
   gridColumns = grid[0].length;
-
   circuitScale = 1;
-
   circuitPositionX = -PADDING.left * CELL_SIZE;
   circuitPositionY = -PADDING.top * CELL_SIZE;
-
   gameState = "editing";
 }
-
 
 function generateEmptyGrid(gridCols, gridRows) {
   let newGrid = [];
@@ -660,7 +607,6 @@ function generateEmptyGrid(gridCols, gridRows) {
   return newGrid;
 }
 
-
 function selectPalette(circuitName) {
   currentPalette = CIRCUIT_COLORS[circuitName];
   selectedColor = null;
@@ -669,35 +615,28 @@ function selectPalette(circuitName) {
 
 // DISPLAY CIRCUIT
 function displayGrid() {
-
   if (gameState !== "editing") {
     background("#2c3443");
   }
 
-  // Find the visible part of the circuit.
   let firstColumn = max(0, screenToColumn(0));
   let lastColumn = min(gridColumns - 1, screenToColumn(width));
   let firstRow = max(0, screenToRow(0));
   let lastRow = min(gridRows - 1, screenToRow(height));
 
   push();
-
   translate(circuitPositionX, circuitPositionY);
   scale(circuitScale);
 
-  // REFERENCE IMAGE (underneath the circuit)
   if (
     gameState === "editing" &&
     currentCircuit &&
     currentCircuit.referenceImage
   ) {
-
     let ref = currentCircuit.referenceImage;
-
     let mapWidth = currentCircuit.data[0].length * CELL_SIZE;
     let mapHeight = currentCircuit.data.length * CELL_SIZE;
 
-    // Change these values to adjust the image.
     let refScale = 0.5;
     let refX = 700;
     let refY = 500;
@@ -749,7 +688,6 @@ function displayGrid() {
         else {
           fill(currentPalette.track);
         }
-            
       }
 
       else if (typeof cell === "string") {
@@ -977,14 +915,14 @@ function handleMovement() {
     }
 
     // Sector and finish markers
-else if (
-  currentCell === SPAWN_MARKER ||
-  isSectorMarker(currentCell) ||
-  currentCell === FINISH_LINE ||
-  currentCell === DARK_FINISH
-) {
-  playerCar.speed *= playerCar.driver.friction;
-}
+    else if (
+      currentCell === SPAWN_MARKER ||
+      isSectorMarker(currentCell) ||
+      currentCell === FINISH_LINE ||
+      currentCell === DARK_FINISH
+    ) {
+      playerCar.speed *= playerCar.driver.friction;
+    }
 
     // Grass
     else if (currentCell === currentPalette.grass) {
@@ -1415,46 +1353,40 @@ function drawTimes() {
   }
 
 
-// SECTOR TIMES
-for (let i = 0; i < 3; i++) {
+  // SECTOR TIMES
+  for (let i = 0; i < 3; i++) {
+    let sectorColor = "#A8B5C5";
+    let label = "WAITING";
+    let sectorTime = null;
 
-  let color = "#A8B5C5";
-  let label = "WAITING";
-  let sectorTime = null;
+    // Show the live time for the current sector.
+    if (
+      playerCar.started &&
+      playerCar.nextSector === i &&
+      playerCar.state === "racing"
+    ) {
+      sectorTime = millis() - playerCar.sectorStartTime;
+      sectorColor = "white";
+      label = "LIVE";
+    }
 
-  // Show the live time for the current sector.
-  if (
-    playerCar.started &&
-    playerCar.nextSector === i &&
-    playerCar.state === "racing"
-  ) {
-    sectorTime = millis() - playerCar.sectorStartTime;
-    color = "white";
-    label = "LIVE";
+    // Show the completed sector result.
+    else if (playerCar.sectorResults[i] !== null) {
+      sectorColor = playerCar.sectorResults[i].color;
+      label = playerCar.sectorResults[i].label;
+      sectorTime = playerCar.sectorTimes[i];
+    }
+
+    const timeText = sectorTime === null ? "---" : formatRaceTime(sectorTime);
+    const columnX = boxX + (boxWidth / 3) * i + boxWidth / 6;
+
+    fill(sectorColor);
+    textSize(17);
+    text("S" + (i + 1) + "  " + timeText, columnX, boxY + 61);
+
+    textSize(10);
+    text(label, columnX, boxY + 86);
   }
-
-  // Show the completed sector result.
-  else if (playerCar.sectorResults[i] !== null) {
-    color = playerCar.sectorResults[i].color;
-    label = playerCar.sectorResults[i].label;
-    sectorTime = playerCar.sectorTimes[i];
-  }
-
-  let timeText = "---";
-
-  if (sectorTime !== null) {
-    timeText = formatRaceTime(sectorTime);
-  }
-
-  let columnX = boxX + (boxWidth / 3) * i + boxWidth / 6;
-
-  fill(color);
-  textSize(17);
-  text("S" + (i + 1) + "  " + timeText, columnX, boxY + 61);
-
-  textSize(10);
-  text(label, columnX, boxY + 86);
-}
 
   pop();
 }
@@ -1506,18 +1438,18 @@ function centerCircuit() {
 
 function windowResized() {
 
-    const canvasWidth = embeddedGame
-        ? Math.min(windowWidth * 0.88, 1320)
-        : windowWidth;
+  const canvasWidth = embeddedGame
+    ? Math.min(windowWidth * 0.88, 1320)
+    : windowWidth;
 
-    const canvasHeight = embeddedGame
-        ? Math.max(600, Math.floor(windowHeight * 0.78))
-        : windowHeight;
+  const canvasHeight = embeddedGame
+    ? Math.max(600, Math.floor(windowHeight * 0.78))
+    : windowHeight;
 
-    resizeCanvas(canvasWidth, canvasHeight);
+  resizeCanvas(canvasWidth, canvasHeight);
 
-    updateButtonPositions();
-    centerCircuit();
+  updateButtonPositions();
+  centerCircuit();
 }
 
 
@@ -1540,79 +1472,79 @@ function showCoordinates() {
 // MOUSE AND KEYBOARD INPUTS
 function mousePressed() {
 
-    if (
-        gameState !== "home" &&
-        isMouseOver(homeButtonX, homeButtonY, homeButtonWidth, homeButtonHeight)
+  if (
+    gameState !== "home" &&
+    isMouseOver(homeButtonX, homeButtonY, homeButtonWidth, homeButtonHeight)
+  ) {
+    // Return to the main F1 website.
+    window.location.href = "website/index.html";
+
+    return;
+  }
+
+  // Restart button
+  if (
+    (gameState === "playing" || gameState === "finished" || gameState === "won") &&
+    isMouseOver(restartButtonX, restartButtonY, restartButtonWidth, restartButtonHeight)
+  ) {
+    restartCircuit();
+    return;
+  }
+
+  // Menu buttons
+  if (gameState === "home") {
+
+    // Template
+    if (isMouseOver(menuButtonX, menuButtonY, menuButtonWidth, menuButtonHeight)) {
+      circuitShiftX = 0;
+      circuitShiftY = 0;
+      startTemplate();
+    }
+
+    // Yas Marina
+    else if (isMouseOver(menuButtonX, menuButtonY + 100, menuButtonWidth, menuButtonHeight)) {
+      startCircuit(CIRCUITS.yasMarina);
+    }
+
+    // Monaco
+    else if (isMouseOver(menuButtonX, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
+      startCircuit(CIRCUITS.monaco);
+    }
+
+    // Red Bull Ring
+    else if (isMouseOver(menuButtonX, menuButtonY + 300, menuButtonWidth, menuButtonHeight)) {
+      startCircuit(CIRCUITS.redBullRing);
+    }
+
+    // Spa
+    else if (isMouseOver(menuButtonX + 300, menuButtonY, menuButtonWidth, menuButtonHeight)) {
+      startCircuit(CIRCUITS.spa);
+    }
+
+    // Montreal
+    else if (
+      CIRCUITS.montreal &&
+      isMouseOver(menuButtonX + 300, menuButtonY + 100, menuButtonWidth, menuButtonHeight)
     ) {
-        // Return to the main F1 website.
-        window.location.href = "website/index.html";
-
-        return;
+      startCircuit(CIRCUITS.montreal);
     }
 
-    // Restart button
-    if (
-      (gameState === "playing" || gameState === "finished" || gameState === "won") &&
-      isMouseOver(restartButtonX, restartButtonY, restartButtonWidth, restartButtonHeight)
+    // Monza
+    else if (
+      CIRCUITS.monza &&
+      isMouseOver(menuButtonX + 300, menuButtonY + 200, menuButtonWidth, menuButtonHeight)
     ) {
-      restartCircuit();
-      return;
+      startCircuit(CIRCUITS.monza);
     }
 
-    // Menu buttons
-    if (gameState === "home") {
-
-      // Template
-      if (isMouseOver(menuButtonX, menuButtonY, menuButtonWidth, menuButtonHeight)) {
-        circuitShiftX = 0;
-        circuitShiftY = 0;
-        startTemplate();
-      }
-
-      // Yas Marina
-      else if (isMouseOver(menuButtonX, menuButtonY + 100, menuButtonWidth, menuButtonHeight)) {
-        startCircuit(CIRCUITS.yasMarina);
-      }
-
-      // Monaco
-      else if (isMouseOver(menuButtonX, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
-        startCircuit(CIRCUITS.monaco);
-      }
-
-      // Red Bull Ring
-      else if (isMouseOver(menuButtonX, menuButtonY + 300, menuButtonWidth, menuButtonHeight)) {
-        startCircuit(CIRCUITS.redBullRing);
-      }
-
-      // Spa
-      else if (isMouseOver(menuButtonX + 300, menuButtonY, menuButtonWidth, menuButtonHeight)) {
-        startCircuit(CIRCUITS.spa);
-      }
-
-      // Montreal
-      else if (
-        CIRCUITS.montreal &&
-        isMouseOver(menuButtonX + 300, menuButtonY + 100, menuButtonWidth, menuButtonHeight)
-      ) {
-        startCircuit(CIRCUITS.montreal);
-      }
-
-      // Monza
-      else if (
-        CIRCUITS.monza &&
-        isMouseOver(menuButtonX + 300, menuButtonY + 200, menuButtonWidth, menuButtonHeight)
-      ) {
-        startCircuit(CIRCUITS.monza);
-      }
-
-      // Silverstone
-      else if (
-        CIRCUITS.silverstone &&
-        isMouseOver(menuButtonX + 300, menuButtonY + 300, menuButtonWidth, menuButtonHeight)
-      ) {
-        startCircuit(CIRCUITS.silverstone);
-      }
+    // Silverstone
+    else if (
+      CIRCUITS.silverstone &&
+      isMouseOver(menuButtonX + 300, menuButtonY + 300, menuButtonWidth, menuButtonHeight)
+    ) {
+      startCircuit(CIRCUITS.silverstone);
     }
+  }
 
   // Circuit editing
   else if (gameState === "editing") {
@@ -1624,6 +1556,7 @@ function mousePressed() {
       lastMouseY = mouseY;
       return;
     }
+
     if (spawnPaintMode) {
       placeSpawnMarker();
       return;
@@ -1640,6 +1573,7 @@ function mousePressed() {
     }
   }
 }
+
 
 function placeSpawnMarker() {
   let x = screenToColumn(mouseX);
@@ -1671,6 +1605,7 @@ function placeSpawnMarker() {
   spawnPaintMode = false;
   saveProgress();
 }
+
 
 function mouseDragged() {
   if (gameState === "editing") {
@@ -1960,38 +1895,70 @@ function saveProgress() {
     }));
   }
   catch (error) {
-    console.log("Could not save", error);
+    // Storage may be unavailable or full; keep the game running.
   }
 }
 
 
 function loadProgress() {
-  let saved = localStorage.getItem(getSaveName());
+  let saved;
+
+  try {
+    saved = localStorage.getItem(getSaveName());
+  }
+  catch (error) {
+    return;
+  }
 
   if (!saved) {
     return;
   }
 
-  let data = JSON.parse(saved);
+  try {
+    const data = JSON.parse(saved);
+    let savedLeft = 1;
+    let savedTop = 1;
+    let changes = data;
 
-  // Older saves are a plain list, made when the padding was 1 cell
-  let savedLeft = 1;
-  let savedTop = 1;
-  let changes = data;
+    // Support both the older plain-array format and the current object format.
+    if (!Array.isArray(data)) {
+      if (
+        !data ||
+        !Array.isArray(data.changes) ||
+        !Number.isFinite(data.left) ||
+        !Number.isFinite(data.top)
+      ) {
+        return;
+      }
 
-  if (!Array.isArray(data)) {
-    savedLeft = data.left;
-    savedTop = data.top;
-    changes = data.changes;
-  }
-
-  // Move every saved cell to where it belongs with the current padding
-  for (let change of changes) {
-    let x = change[0] - savedLeft + PADDING.left;
-    let y = change[1] - savedTop + PADDING.top;
-
-    if (y >= 0 && y < grid.length && x >= 0 && x < grid[0].length) {
-      grid[y][x] = change[2];
+      savedLeft = data.left;
+      savedTop = data.top;
+      changes = data.changes;
     }
+
+    // Ignore malformed entries rather than breaking circuit loading.
+    for (const change of changes) {
+      if (
+        !Array.isArray(change) ||
+        change.length < 3 ||
+        !Number.isFinite(change[0]) ||
+        !Number.isFinite(change[1])
+      ) {
+        continue;
+      }
+
+      const x = Math.round(change[0] - savedLeft + PADDING.left);
+      const y = Math.round(change[1] - savedTop + PADDING.top);
+
+      if (
+        y >= 0 && y < grid.length &&
+        x >= 0 && x < grid[y].length
+      ) {
+        grid[y][x] = change[2];
+      }
+    }
+  }
+  catch (error) {
+    // Ignore corrupted saved data and load the original circuit instead.
   }
 }
