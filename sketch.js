@@ -11,11 +11,13 @@
 const OPEN_TILE = 0;
 const IMPASSABLE = 1;
 const FINISH_LINE = 2;
+const SPAWN_MARKER = "#00FFFF";
 const CELL_SIZE = 10;
-const EDITOR_BACKGROUND = "#bdbdbd"; // Change this to change the editing background
+const EDITOR_BACKGROUND = "#2c2929"; // Change this to change the editing background
 const DARK_FINISH = 3;
 const KERB_RED = 4;
 const KERB_WHITE = 5;
+
 
 // Empty cells added around every circuit 
 const PADDING = { left: 100, top: 100, right: 1, bottom: 1 };
@@ -41,13 +43,23 @@ const CIRCUIT_COLORS = {
   },
 
   monaco: {
-    track: "#585757",
-    grass: "#4b7d31",
-    white: "#FFFFFF",
-    water: "#168FC1",
-    runoff: "#B8A98D",
-    buildings: "#B8B8B8",
-    buildingsDark: "#777777",
+      track: "#585757",
+      grass: "#569243",
+      white: "#FFFFFF",
+      water: "#7db4cc",
+      treeDark: "#234A20",     // Darker foliage and shading
+      treeTrunk: "#79502F",    // Tree trunk
+      // yachtWindows: "#102331", // Dark windows 6
+      yachtShadow: "#6c6767",  // Shadow and lower hull7
+      // yachtDeck: "#C49A6C",    // Wooden deck details8
+      // yachtDetails: "#D9E0E3", // Antenna and small details9
+      lightrunoff: "#110801",
+      // runoff: "#d5b384",
+      // darkrunoff: "#c8ab82",
+      // buildings: "#B8B8B8",
+      // buildingsDark: "#777777"
+      f1banner: "#dd0909",
+      
   },
 
   redBullRing: {
@@ -121,13 +133,13 @@ const CIRCUITS = {
     name: "Circuit de Monaco",
     file: "circuits/monaco.json",
     palette: "monaco",
-    startPosition: { x: 134, y: 445 },
-    scale: 0.9,
-    shiftY: 0,
-    carSize: 1.2,
+    startPosition: { x: 114, y: 0 },
+    scale: 0.4,
+    shiftY: -70,
+    carSize: 1.7,
     speedMultiplier: 0.8,
-    startingAngle: 180,
-    openInEditor: true,
+    startingAngle: 120,
+    openInEditor: false,
   },
 
   redBullRing: {
@@ -135,7 +147,7 @@ const CIRCUITS = {
     file: "circuits/redbullRing.json",
     palette: "redBullRing",
     startPosition: { x: 513, y: 395 },
-    scale: 0.8,
+    scale: 0.5,
     shiftY: 0,
     carSize: 1.5,
     speedMultiplier: 0.95,
@@ -152,7 +164,7 @@ const CIRCUITS = {
     shiftY: 0,
     carSize: 2,
     speedMultiplier: 1.2,
-    startingAngle: 0,
+    startingAngle: 150,
     openInEditor: false,
   },
 
@@ -161,12 +173,12 @@ const CIRCUITS = {
     file: "circuits/monza.json",
     palette: "monza",
     startPosition: { x: 560, y: 535 },
-    scale: 0.7,
+    scale: 0.5,
     shiftY: 0,
     carSize: 2,
     speedMultiplier: 1,
-    startingAngle: 0,
-    openInEditor: false,
+    startingAngle: 180,
+    openInEditor: true,
   },
 
   silverstone: {
@@ -174,11 +186,11 @@ const CIRCUITS = {
     file: "circuits/silverstone.json",
     palette: "silverstone",
     startPosition: { x: 235, y: 140 },
-    scale: 0.75,
+    scale: 0.55,
     shiftY: 0,
-    carSize: 1,
+    carSize: 1.3,
     speedMultiplier: 1,
-    startingAngle: 0,
+    startingAngle: 34,
     openInEditor: false,
   },
 };
@@ -352,6 +364,7 @@ let circuitShiftY = 0;
 
 
 // CIRCUIT EDITOR
+let spawnPaintMode = false;
 let paintSize = 5;
 let kerbPaintMode = false;
 let previousKerbX = -1;
@@ -534,6 +547,23 @@ function draw() {
 
 
 // CIRCUIT SETUP
+function findSpawnPosition(circuit) {
+  // Search the loaded grid for the spawn marker
+  for (let y = 0; y < gridRows; y++) {
+    for (let x = 0; x < gridColumns; x++) {
+      if (grid[y][x] === SPAWN_MARKER) {
+        return { x, y };
+      }
+    }
+  }
+
+  // Fall back to the old coordinates if no marker exists
+  return {
+    x: circuit.startPosition.x + PADDING.left,
+    y: circuit.startPosition.y + PADDING.top
+  };
+}
+
 function startCircuit(circuit) {
 
   // Reset sector comparisons only when changing circuits.
@@ -571,20 +601,19 @@ function startCircuit(circuit) {
   gridColumns = grid[0].length;
 
   // The start position is measured from the circuit file, so add the padding
+  const spawnPosition = findSpawnPosition(circuit);
+
   playerCar = new Car(
     selectedDriver,
-    {
-      x: circuit.startPosition.x + PADDING.left,
-      y: circuit.startPosition.y + PADDING.top,
-    },
+    spawnPosition,
     circuit.startingAngle,
     circuit.carSize
   );
 
-  circuitScale = circuit.scale;
-  gameState = circuit.openInEditor ? "editing" : "playing";
-  centerCircuit();
-}
+    circuitScale = circuit.scale;
+    gameState = circuit.openInEditor ? "editing" : "playing";
+    centerCircuit();
+  }
 
 
 function restartCircuit() {
@@ -713,7 +742,17 @@ function displayGrid() {
         continue;
       }
 
-      if (typeof cell === "string") {
+      if (cell === SPAWN_MARKER) {
+        if (gameState === "editing") {
+          fill(0, 255, 255, 85);
+        }
+        else {
+          fill(currentPalette.track);
+        }
+            
+      }
+
+      else if (typeof cell === "string") {
 
         if (
           gameState === "editing" &&
@@ -938,13 +977,14 @@ function handleMovement() {
     }
 
     // Sector and finish markers
-    else if (
-      isSectorMarker(currentCell) ||
-      currentCell === FINISH_LINE ||
-      currentCell === DARK_FINISH
-    ) {
-      playerCar.speed *= playerCar.driver.friction;
-    }
+else if (
+  currentCell === SPAWN_MARKER ||
+  isSectorMarker(currentCell) ||
+  currentCell === FINISH_LINE ||
+  currentCell === DARK_FINISH
+) {
+  playerCar.speed *= playerCar.driver.friction;
+}
 
     // Grass
     else if (currentCell === currentPalette.grass) {
@@ -1375,44 +1415,46 @@ function drawTimes() {
   }
 
 
-  // SECTOR TIMES
-  for (let i = 0; i < 3; i++) {
+// SECTOR TIMES
+for (let i = 0; i < 3; i++) {
 
-    let color = "#A8B5C5";
-    let label = "WAITING";
+  let color = "#A8B5C5";
+  let label = "WAITING";
+  let sectorTime = null;
 
-    // Show the live time for the current sector.
-    if (
-      playerCar.started &&
-      playerCar.nextSector === i &&
-      playerCar.state === "racing"
-    ) {
-      sectorTime = millis() - playerCar.sectorStartTime;
-      color = "white";
-      label = "LIVE";
-    }
-
-    // Show the completed sector result.
-    else if (playerCar.sectorResults[i] !== null) {
-      color = playerCar.sectorResults[i].color;
-      label = playerCar.sectorResults[i].label;
-    }
-
-    let timeText = "---";
-
-    if (sectorTime !== null) {
-      timeText = formatRaceTime(sectorTime);
-    }
-
-    let columnX = boxX + (boxWidth / 3) * i + boxWidth / 6;
-
-    fill(color);
-    textSize(17);
-    text("S" + (i + 1) + "  " + timeText, columnX, boxY + 61);
-
-    textSize(10);
-    text(label, columnX, boxY + 86);
+  // Show the live time for the current sector.
+  if (
+    playerCar.started &&
+    playerCar.nextSector === i &&
+    playerCar.state === "racing"
+  ) {
+    sectorTime = millis() - playerCar.sectorStartTime;
+    color = "white";
+    label = "LIVE";
   }
+
+  // Show the completed sector result.
+  else if (playerCar.sectorResults[i] !== null) {
+    color = playerCar.sectorResults[i].color;
+    label = playerCar.sectorResults[i].label;
+    sectorTime = playerCar.sectorTimes[i];
+  }
+
+  let timeText = "---";
+
+  if (sectorTime !== null) {
+    timeText = formatRaceTime(sectorTime);
+  }
+
+  let columnX = boxX + (boxWidth / 3) * i + boxWidth / 6;
+
+  fill(color);
+  textSize(17);
+  text("S" + (i + 1) + "  " + timeText, columnX, boxY + 61);
+
+  textSize(10);
+  text(label, columnX, boxY + 86);
+}
 
   pop();
 }
@@ -1498,79 +1540,79 @@ function showCoordinates() {
 // MOUSE AND KEYBOARD INPUTS
 function mousePressed() {
 
-if (
-    gameState !== "home" &&
-    isMouseOver(homeButtonX, homeButtonY, homeButtonWidth, homeButtonHeight)
-) {
-    // Return to the main F1 website.
-    window.location.href = "website/index.html";
-
-    return;
-}
-
-  // Restart button
-  if (
-    (gameState === "playing" || gameState === "finished" || gameState === "won") &&
-    isMouseOver(restartButtonX, restartButtonY, restartButtonWidth, restartButtonHeight)
-  ) {
-    restartCircuit();
-    return;
-  }
-
-  // Menu buttons
-  if (gameState === "home") {
-
-    // Template
-    if (isMouseOver(menuButtonX, menuButtonY, menuButtonWidth, menuButtonHeight)) {
-      circuitShiftX = 0;
-      circuitShiftY = 0;
-      startTemplate();
-    }
-
-    // Yas Marina
-    else if (isMouseOver(menuButtonX, menuButtonY + 100, menuButtonWidth, menuButtonHeight)) {
-      startCircuit(CIRCUITS.yasMarina);
-    }
-
-    // Monaco
-    else if (isMouseOver(menuButtonX, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
-      startCircuit(CIRCUITS.monaco);
-    }
-
-    // Red Bull Ring
-    else if (isMouseOver(menuButtonX, menuButtonY + 300, menuButtonWidth, menuButtonHeight)) {
-      startCircuit(CIRCUITS.redBullRing);
-    }
-
-    // Spa
-    else if (isMouseOver(menuButtonX + 300, menuButtonY, menuButtonWidth, menuButtonHeight)) {
-      startCircuit(CIRCUITS.spa);
-    }
-
-    // Montreal
-    else if (
-      CIRCUITS.montreal &&
-      isMouseOver(menuButtonX + 300, menuButtonY + 100, menuButtonWidth, menuButtonHeight)
+    if (
+        gameState !== "home" &&
+        isMouseOver(homeButtonX, homeButtonY, homeButtonWidth, homeButtonHeight)
     ) {
-      startCircuit(CIRCUITS.montreal);
+        // Return to the main F1 website.
+        window.location.href = "website/index.html";
+
+        return;
     }
 
-    // Monza
-    else if (
-      CIRCUITS.monza &&
-      isMouseOver(menuButtonX + 300, menuButtonY + 200, menuButtonWidth, menuButtonHeight)
+    // Restart button
+    if (
+      (gameState === "playing" || gameState === "finished" || gameState === "won") &&
+      isMouseOver(restartButtonX, restartButtonY, restartButtonWidth, restartButtonHeight)
     ) {
-      startCircuit(CIRCUITS.monza);
+      restartCircuit();
+      return;
     }
 
-    // Silverstone
-    else if (
-      CIRCUITS.silverstone &&
-      isMouseOver(menuButtonX + 300, menuButtonY + 300, menuButtonWidth, menuButtonHeight)
-    ) {
-      startCircuit(CIRCUITS.silverstone);
+    // Menu buttons
+    if (gameState === "home") {
+
+      // Template
+      if (isMouseOver(menuButtonX, menuButtonY, menuButtonWidth, menuButtonHeight)) {
+        circuitShiftX = 0;
+        circuitShiftY = 0;
+        startTemplate();
+      }
+
+      // Yas Marina
+      else if (isMouseOver(menuButtonX, menuButtonY + 100, menuButtonWidth, menuButtonHeight)) {
+        startCircuit(CIRCUITS.yasMarina);
+      }
+
+      // Monaco
+      else if (isMouseOver(menuButtonX, menuButtonY + 200, menuButtonWidth, menuButtonHeight)) {
+        startCircuit(CIRCUITS.monaco);
+      }
+
+      // Red Bull Ring
+      else if (isMouseOver(menuButtonX, menuButtonY + 300, menuButtonWidth, menuButtonHeight)) {
+        startCircuit(CIRCUITS.redBullRing);
+      }
+
+      // Spa
+      else if (isMouseOver(menuButtonX + 300, menuButtonY, menuButtonWidth, menuButtonHeight)) {
+        startCircuit(CIRCUITS.spa);
+      }
+
+      // Montreal
+      else if (
+        CIRCUITS.montreal &&
+        isMouseOver(menuButtonX + 300, menuButtonY + 100, menuButtonWidth, menuButtonHeight)
+      ) {
+        startCircuit(CIRCUITS.montreal);
+      }
+
+      // Monza
+      else if (
+        CIRCUITS.monza &&
+        isMouseOver(menuButtonX + 300, menuButtonY + 200, menuButtonWidth, menuButtonHeight)
+      ) {
+        startCircuit(CIRCUITS.monza);
+      }
+
+      // Silverstone
+      else if (
+        CIRCUITS.silverstone &&
+        isMouseOver(menuButtonX + 300, menuButtonY + 300, menuButtonWidth, menuButtonHeight)
+      ) {
+        startCircuit(CIRCUITS.silverstone);
+      }
     }
-  }
 
   // Circuit editing
   else if (gameState === "editing") {
@@ -1580,6 +1622,10 @@ if (
       movingCircuit = true;
       lastMouseX = mouseX;
       lastMouseY = mouseY;
+      return;
+    }
+    if (spawnPaintMode) {
+      placeSpawnMarker();
       return;
     }
 
@@ -1595,6 +1641,36 @@ if (
   }
 }
 
+function placeSpawnMarker() {
+  let x = screenToColumn(mouseX);
+  let y = screenToRow(mouseY);
+
+  if (x < 0 || x >= gridColumns ||
+      y < 0 || y >= gridRows) {
+    return;
+  }
+
+  // Spawn must be placed on the actual racing surface
+  if (grid[y][x] !== currentPalette.track &&
+      grid[y][x] !== SPAWN_MARKER) {
+    return;
+  }
+
+  // Remove the previous marker and restore its track tile
+  for (let row = 0; row < gridRows; row++) {
+    for (let column = 0; column < gridColumns; column++) {
+      if (grid[row][column] === SPAWN_MARKER) {
+        grid[row][column] = currentPalette.track;
+      }
+    }
+  }
+
+  // Place the new spawn marker
+  grid[y][x] = SPAWN_MARKER;
+
+  spawnPaintMode = false;
+  saveProgress();
+}
 
 function mouseDragged() {
   if (gameState === "editing") {
@@ -1644,8 +1720,21 @@ function keyPressed(event) {
     if (gameState === "editing") {
       kerbPaintMode = false;
       finishPaintMode = false;
+      spawnPaintMode = false;
 
       saveProgress();
+
+      // Find the saved spawn marker
+      const spawnPosition = findSpawnPosition(currentCircuit);
+
+      // Recreate the car at the spawn position
+      playerCar = new Car(
+        selectedDriver,
+        spawnPosition,
+        currentCircuit.startingAngle,
+        currentCircuit.carSize
+      );
+
       gameState = "playing";
     }
 
@@ -1657,6 +1746,7 @@ function keyPressed(event) {
     ) {
       kerbPaintMode = false;
       finishPaintMode = false;
+      spawnPaintMode = false;
 
       if (playerCar) {
         playerCar.speed = 0;
@@ -1704,7 +1794,7 @@ function keyPressed(event) {
     return false;
   }
 
-  // Press E to export the clean circuit JSON without editor padding.
+  // Press E to export the clean circuit JSON without editor padding
   if ((key === "e" || key === "E") && gameState === "editing") {
     saveProgress();
 
@@ -1723,6 +1813,7 @@ function keyPressed(event) {
   if (key === "f" || key === "F") {
     finishPaintMode = true;
   }
+
   // Press D to paint the dark finish line
   if (key === "d" || key === "D") {
     selectedColor = DARK_FINISH;
@@ -1769,6 +1860,14 @@ function keyPressed(event) {
     else {
       paintSize = 2;
     }
+  }
+
+  // V switches to spawn-point placement mode
+  if ((key === "v" || key === "V") && gameState === "editing") {
+    spawnPaintMode = !spawnPaintMode;
+    kerbPaintMode = false;
+    finishPaintMode = false;
+    return false;
   }
 }
 
